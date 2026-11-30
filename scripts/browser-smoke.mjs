@@ -81,14 +81,14 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.navigate', { url: origin }); await loaded();
   check('All 19 venues render', await count(), 19);
-  check('Acceptance rate column follows event dates', await evaluate("document.querySelectorAll('thead th')[4].textContent"), '과거 Acceptance Rate');
+  check('Field column removed and Memo follows acceptance rate', await evaluate("(() => { const labels = [...document.querySelectorAll('thead th')].map(th => th.textContent.trim()); return !labels.includes('분야') && labels[3] === '과거 Acceptance Rate' && labels[4] === 'Memo'; })()"));
   check('Every conference row has six columns', await evaluate("[...document.querySelectorAll('#conference-rows tr')].every(row => row.cells.length === 6)"));
   check('Published rates have source links and historical year', await evaluate("[...document.querySelectorAll('.acceptance-cell .acceptance-rate')].every(link => link.href.startsWith('https://') && /20\\d{2}/.test(link.parentElement.textContent)) && document.querySelectorAll('.acceptance-cell .acceptance-rate').length > 0"));
   const pendingIds = initial.conferences.filter(c => c.type !== 'journal' && !c.deadline).map(c => c.id);
   check('Every pending conference shows a sourced prior deadline', await evaluate(`(${JSON.stringify(pendingIds)}).every(id => { const row = document.querySelector('[data-venue-id="' + id + '"]').closest('tr'); const prior = [...row.querySelectorAll('.milestone-row.previous')].find(item => item.textContent.includes('previous submission')); return prior?.href.startsWith('https://'); })`));
   check('Every venue shows submission and notification milestones', await evaluate("[...document.querySelectorAll('#conference-rows tr')].every(row => { const labels = [...row.querySelectorAll('.milestone-label')].map(el => el.textContent); return labels.includes('submission deadline') && labels.some(label => label.includes('notification')); })"));
   check('Milestone text uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('.milestone-row')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.milestone-label')).fontSize) >= 11"));
-  check('Schedule table uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('th')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.venue-link')).fontSize) >= 16 && parseFloat(getComputedStyle(document.querySelector('.venue-name')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.category-badge')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.deadline-date')).fontSize) >= 13 && parseFloat(getComputedStyle(document.querySelector('.acceptance-rate')).fontSize) >= 17"));
+  check('Schedule table uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('th')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.venue-link')).fontSize) >= 16 && parseFloat(getComputedStyle(document.querySelector('.venue-name')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.deadline-date')).fontSize) >= 13 && parseFloat(getComputedStyle(document.querySelector('.acceptance-rate')).fontSize) >= 17"));
   check('Known milestone dates link to official sources', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row[href]')].every(row => row.href.startsWith('https://'))"));
   check('Historical milestones are explicitly labeled as prior editions', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row.previous')].every(row => /previous (submission|notification) \\(20\\d{2}\\)/.test(row.textContent))"));
   check('Full conference names wrap without ellipsis', await evaluate("[...document.querySelectorAll('.venue-name')].every(name => getComputedStyle(name).whiteSpace === 'normal' && getComputedStyle(name).textOverflow === 'clip')"));
@@ -99,8 +99,14 @@ try {
   check('Selected-conference countdown banner removed', await evaluate("document.querySelector('#next-deadline') === null && document.querySelector('.countdown') === null"));
   check('Every conference name opens an official HTTPS homepage', await evaluate("document.querySelectorAll('[data-venue-id]').length === 19 && document.querySelectorAll('.venue-name[href]').length === 19 && [...document.querySelectorAll('[data-venue-id], .venue-name[href]')].every(link => link.href.startsWith('https://') && link.target === '_blank')"));
   check('Unannounced editions link to the previous official edition', await evaluate("document.querySelector('[data-venue-id=\"cvpr-2028\"]').href.includes('/Conferences/2027') && document.querySelector('[data-venue-id=\"aaai-2028\"]').href.includes('/aaai-27/')"));
-  check('ICML milestone lines show exact KST times without inventing notification time', await evaluate("(() => { const text = document.querySelector('[data-venue-id=\"icml-2027\"]').closest('tr').cells[2].innerText; return text.includes('abstract') && text.includes('2027.01.15') && text.includes('(20:59 KST)') && text.includes('submission deadline') && text.includes('2027.01.23') && text.includes('notification') && text.includes('2027.05.03') && text.includes('(시각 미발표)'); })()"));
+  check('ICML milestone lines show exact KST times without inventing notification time', await evaluate("(() => { const text = document.querySelector('[data-venue-id=\"icml-2027\"]').closest('tr').cells[1].innerText; return text.includes('abstract') && text.includes('2027.01.15') && text.includes('(20:59 KST)') && text.includes('submission deadline') && text.includes('2027.01.23') && text.includes('notification') && text.includes('2027.05.03') && text.includes('(시각 미발표)'); })()"));
   check('Summary cards removed', await evaluate("document.querySelector('.stats-grid') === null"));
+  const memoId = initial.conferences[0].id;
+  check('Memo saves automatically', await evaluate(`(() => { const input = document.querySelector('[data-memo="${memoId}"]'); input.value = '개인 연구 메모'; input.dispatchEvent(new Event('input', { bubbles: true })); return JSON.parse(localStorage.getItem('papertrail-memos'))['${memoId}'] === '개인 연구 메모'; })()`));
+  await cdp('Page.reload'); await loaded();
+  check('Memo persists after reload', await evaluate(`document.querySelector('[data-memo="${memoId}"]').value`), '개인 연구 메모');
+  await evaluate("localStorage.removeItem('papertrail-memos')");
+  await cdp('Page.reload'); await loaded();
   await evaluate("localStorage.setItem('papertrail-saved', JSON.stringify(['iclr-2027']))");
   await cdp('Page.reload'); await loaded();
   check('Bookmark migrates to new edition', await evaluate("JSON.parse(localStorage.getItem('papertrail-saved')).includes('iclr-2028') && !JSON.parse(localStorage.getItem('papertrail-saved')).includes('iclr-2027')"));
@@ -132,7 +138,7 @@ try {
 
   const timed = initial.conferences.find(c => c.deadline?.includes('T'));
   const dateOnly = initial.conferences.find(c => /^\d{4}-\d{2}-\d{2}$/.test(c.deadline || ''));
-  const deadlineText = c => evaluate(`document.querySelector('[data-venue-id="${c.id}"]').closest('tr').cells[2].innerText`);
+  const deadlineText = c => evaluate(`document.querySelector('[data-venue-id="${c.id}"]').closest('tr').cells[1].innerText`);
   const dateBefore = dateOnly ? (await deadlineText(dateOnly)).split('\n')[0] : null;
   const timedBefore = timed ? await deadlineText(timed) : null;
   await select('#timezone', 'UTC');
@@ -157,8 +163,10 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evaluate('window.scrollTo(0, 0)');
   check('Mobile has no page overflow', await evaluate('document.documentElement.scrollWidth <= innerWidth'));
-  check('Mobile deadlines are visible without horizontal scrolling', await evaluate("(() => { const r = document.querySelector('#conference-rows tr td:nth-child(3)').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"));
+  check('Mobile schedule cards use one full-width column', await evaluate("(() => { const row = document.querySelector('#conference-rows tr').getBoundingClientRect(); const deadline = document.querySelector('#conference-rows tr td:nth-child(2)').getBoundingClientRect(); const event = document.querySelector('#conference-rows tr td:nth-child(3)').getBoundingClientRect(); const acceptance = document.querySelector('.acceptance-cell').getBoundingClientRect(); return deadline.width > row.width * .85 && event.bottom <= acceptance.top; })()"));
+  check('Mobile deadlines are visible without horizontal scrolling', await evaluate("(() => { const r = document.querySelector('#conference-rows tr td:nth-child(2)').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"));
   check('Mobile acceptance rate fits card', await evaluate("(() => { const r = document.querySelector('.acceptance-cell').getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth; })()"));
+  check('Mobile memo fits card', await evaluate("(() => { const r = document.querySelector('.memo-input').getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth; })()"));
   await screenshot('mobile.png');
   await click('[data-nav="saved"]'); check('Mobile saved navigation works', await count(), 1);
   await click('[data-nav="all"]');

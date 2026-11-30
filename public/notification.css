@@ -17,20 +17,34 @@ a.milestone-row:hover .milestone-label,a.milestone-row:hover .milestone-value{te
 .schedule-panel .venue-link{font-size:16px}
 .schedule-panel .venue-year{font-size:12px}
 .schedule-panel .venue-name,.schedule-panel .deadline-sub,.schedule-panel .location,.schedule-panel .acceptance-meta{font-size:12px}
-.schedule-panel .category-badge{font-size:12px}
 .schedule-panel .deadline-date{font-size:13px}
 .schedule-panel .pending-text,.schedule-panel .rolling-text,.schedule-panel .acceptance-unknown{font-size:13px}
 .schedule-panel .deadline-status{font-size:11px}
 .schedule-panel .acceptance-rate{font-size:17px}
 .schedule-panel .panel-footer{font-size:12px}
+.schedule-panel thead th:nth-child(2){background:#edf4ff;border-bottom:2px solid #8db4ed}
+.schedule-panel thead th:nth-child(3){background:transparent;border-bottom:0}
+.schedule-panel tbody td:nth-child(2){background:#f8fbff}
+.schedule-panel tbody td:nth-child(3){background:transparent}
+.memo-heading,.memo-cell{width:15%;min-width:140px}
+.memo-input{display:block;width:100%;min-height:48px;padding:8px 9px;border:1px solid #d7e0ec;border-radius:6px;background:#fff;color:#334155;font:inherit;font-size:12px;line-height:1.5;resize:vertical;white-space:pre-wrap}
+.memo-input::placeholder{color:#9aa9ba}.memo-input:focus{outline:2px solid #b9d1f5;outline-offset:1px;border-color:#8db4ed}
 @media(max-width:600px){
-  tbody tr{grid-template-columns:minmax(0,1fr)}
-  td:first-child{grid-column:1;grid-row:1}
-  td:nth-child(2){grid-column:1;grid-row:2}
-  td:nth-child(3){grid-column:1;grid-row:3}
-  td:nth-child(4){grid-column:1;grid-row:4}
-  .acceptance-cell{grid-column:1;grid-row:5}
-  td:last-child{grid-column:1;grid-row:1}
+  .schedule-panel #conference-rows tr{grid-template-columns:minmax(0,1fr)}
+  .schedule-panel #conference-rows tr>td:first-child{grid-column:1;grid-row:1}
+  .schedule-panel #conference-rows tr>td:nth-child(2){grid-column:1;grid-row:2}
+  .schedule-panel #conference-rows tr>td:nth-child(3){grid-column:1;grid-row:3}
+  .schedule-panel #conference-rows tr>.acceptance-cell{grid-column:1;grid-row:4}
+  .schedule-panel #conference-rows tr>.memo-cell{grid-column:1;grid-row:5;width:auto;min-width:0}
+  .schedule-panel #conference-rows tr>td:last-child{grid-column:1;grid-row:1}
+  .schedule-panel tbody td:nth-child(2){padding:10px;border-radius:6px}
+  .schedule-panel tbody td:nth-child(3){padding:0;background:transparent}
+  td:nth-child(2):before,td:nth-child(3):before,td.memo-cell:before{display:block;margin:0 0 7px;color:#718096;font-size:11px;font-weight:750}
+  td:nth-child(2):before{content:'Submission Deadline'}
+  td:nth-child(3):before{content:'개최 일정'}
+  td.acceptance-cell:before{content:'과거 Acceptance Rate';display:block}
+  td.memo-cell:before{content:'Memo'}
+  .memo-input{width:100%;min-height:56px;font-size:13px}
   .milestone-list{min-width:0}
   .milestone-row{grid-template-columns:112px minmax(0,1fr) auto auto;font-size:12px}
   .milestone-label{font-size:11px}
