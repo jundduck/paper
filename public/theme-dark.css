@@ -58,6 +58,22 @@ h1, h2 { color: #f0f5fa; }
 .today-card > span { color: #8291a2 !important; }
 .result-count { background: #16283a; color: #83bff4; }
 
+.flow-eyebrow { color: #71b9f6; }
+.flow-card { background: #101923; border-color: #283647; }
+.flow-card:hover { border-color: #5aa9ec; box-shadow: 0 14px 36px rgba(0, 0, 0, .28); }
+.flow-card-top { color: #edf4fb; }
+.flow-card-top em { color: #8fa1b3; }
+.flow-step[data-flow-status="upcoming"] .flow-card { border-top-color: #67b7ff; }
+.flow-step[data-flow-status="pending"] .flow-card { border-top-color: #5f7083; }
+.flow-step[data-flow-status="closed"] .flow-card { border-top-color: #485665; }
+.flow-step[data-flow-status="upcoming"] .flow-card > strong { color: #a9d7ff; }
+.flow-step[data-flow-status="pending"] .flow-card > strong { color: #a1afbd; }
+.flow-supporting { color: #8d9daf; }
+.flow-period { color: #9aabba; border-color: #253342; }
+.flow-step:not(:last-child)::after { background: #344659; }
+.flow-step:not(:last-child)::before { border-color: #6c8297; }
+.flow-loading { background: #101923; border-color: #283647; color: #8999aa; }
+
 .schedule-panel {
   background: #101821;
   border-color: #263241;

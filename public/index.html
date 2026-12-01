@@ -34,6 +34,17 @@
         <div class="today-card"><span>TODAY IN SEOUL</span><strong id="today-date">—</strong><span id="today-weekday">—</span></div>
       </section>
 
+      <section class="deadline-flow-section" aria-labelledby="deadline-flow-title">
+        <div class="flow-heading">
+          <div><span class="flow-eyebrow">DEADLINE FLOW</span><h2 id="deadline-flow-title">학회 일정 흐름</h2></div>
+          <div class="flow-legend" aria-label="일정 상태"><span><i class="flow-dot confirmed"></i>공식 마감</span><span><i class="flow-dot pending"></i>확인 대기</span></div>
+        </div>
+        <div class="flow-scroller" tabindex="0" aria-label="학회 마감 일정을 가로로 스크롤">
+          <div id="deadline-flow" class="deadline-flow" role="list"><div class="flow-loading">일정 흐름을 불러오고 있어요.</div></div>
+        </div>
+        <p class="flow-help">가까운 마감부터 왼쪽에서 오른쪽으로 이어집니다. 미확정 일정은 직전 회차 마감일을 기준으로 정렬하지만 예상 날짜로 표시하지 않습니다.</p>
+      </section>
+
       <section class="schedule-section" aria-labelledby="schedule-title">
         <div class="section-heading"><div class="section-title-group"><h2 id="schedule-title">전체 일정</h2><span id="result-count" class="result-count">—</span></div></div>
         <div class="schedule-panel">

@@ -171,6 +171,36 @@ function acceptanceMarkup(c, detailed = false) {
   if (!history.length) return `<span class="acceptance-unknown">미확인</span>${detailed ? `<small>${escapeHtml(c.acceptanceNotes || '공개 통계 미확인')}</small>` : '<div class="acceptance-meta">공개 통계 미확인</div>'}`;
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
+function renderDeadlineFlow() {
+  const conferences = state.conferences.filter(c => c.type !== 'journal').slice().sort((a, b) => {
+    const rank = { upcoming: 0, pending: 0, closed: 1 };
+    const group = (rank[statusOf(a)] ?? 2) - (rank[statusOf(b)] ?? 2);
+    if (group) return group;
+    const dayA = sortDay(a);
+    const dayB = sortDay(b);
+    if (dayA !== dayB) return !dayA ? 1 : !dayB ? -1 : dayA < dayB ? -1 : 1;
+    if (Boolean(a.deadline) !== Boolean(b.deadline)) return a.deadline ? -1 : 1;
+    return a.acronym.localeCompare(b.acronym);
+  });
+  $('#deadline-flow').innerHTML = conferences.map(c => {
+    const status = statusOf(c);
+    const confirmed = Boolean(c.deadline);
+    const shown = confirmed ? milestoneDate(c.deadline) : null;
+    const previous = c.previousDeadline;
+    const supporting = confirmed
+      ? shown.time
+      : previous?.date ? `직전 ${previous.edition} 회차 · ${previous.date.replaceAll('-', '.')}` : '공식 일정 발표 대기';
+    const venuePeriod = c.startDate ? periodText(c) : '개최일 확인 대기';
+    return `<div class="flow-step" role="listitem" data-flow-id="${escapeHtml(c.id)}" data-flow-status="${confirmed ? status : 'pending'}" data-flow-sort="${escapeHtml(sortDay(c))}">
+      <a class="flow-card" href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${c.year || ''} 공식 홈페이지 열기">
+        <span class="flow-card-top"><span><i class="dot ${escapeHtml(c.category)}"></i>${escapeHtml(c.acronym)} <small>${c.year || ''}</small></span><em>${confirmed ? status === 'closed' ? '마감됨' : '공식' : '확인 대기'}</em></span>
+        <strong>${confirmed ? escapeHtml(shown.date) : '확인 대기'}</strong>
+        <span class="flow-supporting">${escapeHtml(supporting)}</span>
+        <span class="flow-period">${escapeHtml(venuePeriod)}</span>
+      </a>
+    </div>`;
+  }).join('');
+}
 function renderRows() {
   const rows = filteredConferences();
   $('#result-count').textContent = rows.length;
@@ -201,7 +231,7 @@ function renderSync() {
   $('#sync-summary').title = `${s.message || ''}\n다음 갱신: ${s.nextSyncAt ? dateText(s.nextSyncAt, true) : STATIC_MODE ? '30분 간격 예약 실행 · 지연 가능' : '서버 시작 후 예약'}`;
   if (busy && !refreshTimer) refreshTimer = setTimeout(() => { refreshTimer = null; fetchData(); }, 2500);
 }
-function renderAll() { renderStats(); renderRows(); renderSync(); }
+function renderAll() { renderStats(); renderDeadlineFlow(); renderRows(); renderSync(); }
 
 function showDetail(id) {
   const c = state.conferences.find(c => c.id === id);
