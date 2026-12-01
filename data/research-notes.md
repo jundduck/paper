@@ -7,7 +7,8 @@
 | 항목 | 확인한 공식 원문 | 반영한 내용 |
 | --- | --- | --- |
 | NeurIPS 2027 | [Future Meetings](https://neurips.cc/Conferences/FutureMeetings) | 유럽 개최. 정확한 날짜·제출 마감은 확인되지 않음. |
-| ICML 2027 | [Future Meetings](https://icml.cc/Conferences/FutureMeetings) | 남미 개최. 정확한 날짜·제출 마감은 확인되지 않음. |
+| ICML 2027 | [CFP](https://icml.cc/Conferences/2027/CallForPapers), [Dates](https://icml.cc/Conferences/2027/Dates) | 2026-12-02 재확인. 초록 2027-01-14, 본문 01-22 23:59 AoE, 최종 결과 05-03. 리우데자네이루 2027-07-31~08-06. |
+| ICLR 2028 | [Future Meetings](https://iclr.cc/Conferences/FutureMeetings) | 2026-12-02 재확인. 공식 페이지에는 ICLR 2027 개최 지역까지만 공개되어 있으며 2028 제출·개최 일정은 미발표. |
 | ICCV 2027 | [CVF 개최 공지](https://www.thecvf.com/?p=137) | 홍콩, 2027-10-02~08. 제출 마감은 확인되지 않음. |
 | ECCV 2028 | [ECCV 공식 홈페이지](https://eccv.ecva.net/) | 현재 2026년 회차와 짝수 해 개최 원칙을 안내. 2028년 날짜 미확인. |
 | CVPR 2027 | [Dates](https://cvpr.thecvf.com/Conferences/2027/Dates), [CFP](https://cvpr.thecvf.com/Conferences/2027/CallForPapers) | 등록 2026-11-10, 본문 11-16, AoE. 시애틀 2027-06-20~25. |

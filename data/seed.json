@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-27T15:00:00.000Z",
+  "updatedAt": "2026-12-01T15:38:46.987Z",
   "conferences": [
     {
       "id": "neurips-2027",
@@ -82,8 +82,8 @@
       "endDate": "2027-08-06",
       "location": "브라질 리우데자네이루 · Riocentro",
       "status": "announced",
-      "verifiedAt": "2026-11-27T15:00:00.000Z",
-      "notes": "공식 CFP 기준 초록 마감은 2027-01-14 23:59 AoE, 최종 논문 마감은 2027-01-22 23:59 AoE입니다. 최종 결과는 5월 3일이며, 개최는 7월 31일~8월 6일 Riocentro입니다(본 학회 8월 2~4일).",
+      "verifiedAt": "2026-12-01T15:38:46.987Z",
+      "notes": "2026-12-02 공식 CFP와 Dates를 재확인했습니다. 초록 마감은 2027-01-14 23:59 AoE, 최종 논문 마감은 2027-01-22 23:59 AoE입니다. 최종 결과는 5월 3일이며, 개최는 7월 31일~8월 6일 Riocentro입니다(본 학회 8월 2~4일).",
       "previousDeadline": {
         "edition": 2026,
         "date": "2026-01-28",
@@ -108,7 +108,7 @@
         }
       ],
       "acceptanceNotes": "과거 공개 통계이며 현재 회차의 예상 채택률이 아닙니다. 마감 일정 자동 갱신과 별도로 확인한 자료입니다.",
-      "manualReviewAt": "2026-11-27T15:00:00.000Z"
+      "manualReviewAt": "2026-12-01T15:38:46.987Z"
     },
     {
       "id": "iccv-2027",
@@ -303,8 +303,8 @@
       "endDate": null,
       "location": null,
       "status": "pending",
-      "verifiedAt": "2026-11-27T15:00:00.000Z",
-      "notes": "2026-11-28 공식 Future Meetings를 재확인했으며 현재 ICLR 2027 개최 지역까지만 안내되어 있습니다. ICLR 2028 제출 마감과 개최 일정은 미발표입니다.",
+      "verifiedAt": "2026-12-01T15:38:46.987Z",
+      "notes": "2026-12-02 공식 Future Meetings를 재확인했으며 현재 ICLR 2027 개최 지역까지만 안내되어 있습니다. ICLR 2028 제출 마감과 개최 일정은 미발표입니다.",
       "previousDeadline": {
         "edition": 2027,
         "date": "2026-09-25",
@@ -332,7 +332,7 @@
       "previousIds": [
         "iclr-2027"
       ],
-      "manualReviewAt": "2026-11-27T15:00:00.000Z"
+      "manualReviewAt": "2026-12-01T15:38:46.987Z"
     },
     {
       "id": "corl-2027",
