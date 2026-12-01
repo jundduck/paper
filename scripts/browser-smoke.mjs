@@ -92,7 +92,8 @@ try {
   check('Known milestone dates link to official sources', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row[href]')].every(row => row.href.startsWith('https://'))"));
   check('Historical milestones are explicitly labeled as prior editions', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row.previous')].every(row => /previous (submission|notification) \\(20\\d{2}\\)/.test(row.textContent))"));
   check('Full conference names wrap without ellipsis', await evaluate("[...document.querySelectorAll('.venue-name')].every(name => getComputedStyle(name).whiteSpace === 'normal' && getComputedStyle(name).textOverflow === 'clip')"));
-  check('English robotics heading', await evaluate("document.querySelector('h1').textContent === 'Robotics Conferences & Journals'"));
+  check('Robotics and AI heading', await evaluate("document.querySelector('h1').textContent === 'Robotics & AI Conferences & Journals'"));
+  check('Research Radar dark theme', await evaluate("document.title === 'Research Radar' && getComputedStyle(document.body).colorScheme === 'dark' && document.querySelector('meta[name=theme-color]').content === '#0b1118'"));
   check('Intro subtitle and top breadcrumb removed', await evaluate("document.querySelector('.intro p') === null && document.querySelector('.breadcrumb') === null"));
   check('Refresh button uses English label', await evaluate("document.querySelector('#refresh').textContent.trim() === 'Refresh'"));
   check('Desktop has no page overflow', await evaluate('document.documentElement.scrollWidth <= innerWidth'));

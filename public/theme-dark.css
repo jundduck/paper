@@ -1,0 +1,197 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b1118;
+  --white: #111923;
+  --ink: #e7eef7;
+  --muted: #8b9aab;
+  --line: #263241;
+  --green: #67b7ff;
+  --lime: #b8dcff;
+  --ai: #69a7ff;
+  --robotics: #56c7b8;
+  --driving: #b494eb;
+}
+
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--ink); }
+button:hover { color: #8cc9ff; }
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible { outline-color: #67b7ff; }
+
+.sidebar {
+  width: 220px;
+  background: #0d141d;
+  border-color: #222e3c;
+}
+.app-shell { margin-left: 220px; }
+.brand { color: #f4f8fc; font-size: 20px; letter-spacing: -.55px; }
+.brand-mark {
+  background: #173453;
+  color: #79c1ff;
+  box-shadow: inset 0 0 0 1px #26537e;
+}
+.nav-item { color: #91a0b1; }
+.nav-item.active { background: #172638; color: #83c4ff; }
+.nav-item:hover { background: #141f2b; color: #dce8f5; }
+.nav-count,
+.nav-item:not(.active) .nav-count { color: #8392a4; }
+
+.topbar {
+  background: rgba(11, 17, 24, .86);
+  border-color: #222e3c;
+  backdrop-filter: blur(12px);
+}
+.button.secondary,
+select {
+  background: #121b25;
+  border-color: #2a3949;
+  color: #b6c4d3;
+}
+.button.secondary:hover { background: #172535; border-color: #4c7ba6; color: #dcecff; }
+.button.primary { background: #4b9be2; border-color: #4b9be2; color: #07111a; }
+
+h1, h2 { color: #f0f5fa; }
+.today-card strong { color: #d8e3ee; }
+.today-card > span { color: #8291a2 !important; }
+.result-count { background: #16283a; color: #83bff4; }
+
+.schedule-panel {
+  background: #101821;
+  border-color: #263241;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .18);
+}
+.search-box { background: #0e161f; border-color: #2a3746; color: #6f8193; }
+.search-box input { color: #d8e2ec; }
+.search-box input::placeholder { color: #718092; }
+.search-box:focus-within { border-color: #559cdc; box-shadow: 0 0 0 3px rgba(74, 151, 220, .12); }
+.search-box kbd { border-color: #344252; color: #728295; background: #151f2a; }
+.filter-chip { color: #97a6b7; border-color: #2a3746; background: #101821; }
+.filter-chip.active { background: #4b9be2; border-color: #4b9be2; color: #07111a; }
+.filter-chip:hover:not(.active) { background: #17222e; color: #dce6f0; }
+[data-category="ai"].active { background: #172b47; border-color: #386aa4; color: #8dbbff; }
+[data-category="robotics"].active { background: #12322f; border-color: #2d7069; color: #76d8ca; }
+[data-category="driving"].active { background: #281f3d; border-color: #654c8c; color: #c4a7f1; }
+.table-meta,
+.timezone-label,
+.timezone-label select { color: #8493a4; }
+.timezone-label select { background: transparent; }
+.status-dot { background: #58b4ff; box-shadow: 0 0 0 3px rgba(88, 180, 255, .1); }
+
+thead { background: #121c27; border-color: #283646; }
+th { color: #92a2b4; }
+tbody tr { border-color: #202b38; }
+tbody tr:hover { background: #131e29; }
+tbody tr[data-area="ai"] { --area-bg: #14243a; }
+tbody tr[data-area="robotics"] { --area-bg: #112c2b; }
+tbody tr[data-area="driving"] { --area-bg: #251d37; }
+.venue-link { color: #e5edf6; }
+.venue-year,
+.venue-name,
+.venue-details { color: #8d9daf; }
+.venue-abbreviation { background: #1a2632; color: #9cabb9; }
+.venue-details:hover { color: #8ac7ff; background: #17283a; }
+.category-badge.ai { color: #8dbbff; background: #172b47; }
+.category-badge.robotics { color: #76d8ca; background: #12322f; }
+.category-badge.driving { color: #c4a7f1; background: #281f3d; }
+
+#sort-deadline { color: #91c9fb; }
+.schedule-panel thead th:nth-child(2) { background: #142234; border-bottom-color: #4c87bd; }
+.schedule-panel tbody td:nth-child(2) { background: #101c29; }
+.deadline-main .deadline-date,
+.milestone-row.primary .milestone-label,
+.milestone-row.primary .milestone-value { color: #a9d4fb; }
+.deadline-sub,
+.location,
+.pending-text,
+.acceptance-meta,
+.acceptance-unknown,
+.milestone-label,
+.milestone-time { color: #8999aa; }
+.milestone-value { color: #bac8d7; }
+.milestone-row.previous .milestone-label,
+.milestone-row.previous .milestone-value { color: #7f8d9d; }
+a.milestone-row:hover .milestone-label,
+a.milestone-row:hover .milestone-value { color: #82c5ff; }
+.deadline-sub.warning { color: #d2a866; }
+.deadline-status.open { background: #17304b; color: #8bc7ff; }
+.deadline-status.soon { background: #382b18; color: #e3b86f; }
+.deadline-status.closed { background: #202934; color: #8f9cab; }
+.rolling-text { color: #70bdaf; }
+.acceptance-rate { color: #d4dfeb; }
+.acceptance-rate:hover { color: #82c5ff; }
+.acceptance-rate svg { color: #8293a5; }
+.previous-deadline { color: #8cb9e6; }
+.previous-deadline strong { color: #b2d7fb; }
+.save-button { color: #718397; }
+.save-button.saved { color: #66b7ff; }
+.save-button.saved svg { fill: #1b3f62; }
+.save-button:hover { color: #89caff; background: #17283a; }
+
+.memo-input {
+  background: #0c141d;
+  border-color: #2a3949;
+  color: #dce6f0;
+}
+.memo-input::placeholder { color: #68798b; }
+.memo-input:focus { outline-color: #315f87; border-color: #4b8fc8; }
+
+.panel-footer { background: #0e161f; border-color: #263241; color: #7f8fa1; }
+.page-footer { color: #7d8c9d; }
+.footer-brand { color: #a8b7c6; }
+.text-button { color: #8ea6bd; }
+.loader { border-color: #253547; border-top-color: #62b5ff; }
+.loading-state,
+.empty-state { color: #8797a8; }
+.empty-state h3 { color: #c2ceda; }
+.empty-state > span svg { color: #67829c; }
+.error-banner { background: #2d2418; border-color: #5e492d; color: #e0b978; }
+
+dialog {
+  background: #111923;
+  color: #e7eef7;
+  border-color: #2b3948;
+  box-shadow: 0 28px 100px rgba(0, 0, 0, .62);
+}
+dialog::backdrop { background: rgba(2, 6, 10, .78); }
+.dialog-eyebrow,
+.dialog-subtitle,
+.detail-grid dt,
+.detail-grid dd small { color: #8b9aab; }
+.detail-grid .submission-label { color: #8ac7ff; }
+.detail-grid .submission-value { color: #b8ddff; }
+.detail-note { background: #16212d; color: #9fb0c2; }
+.source-description { color: #9fb0c2; }
+.source-row > span { color: #8db9e4; }
+.source-row > span.error { color: #d9ad69; }
+.icon-button { color: #94a4b5; }
+.icon-button:hover { background: #192734; }
+.toast { background: #182431; color: #e5edf6; border-color: #33475a; }
+
+* { scrollbar-color: #3a4d61 #111923; }
+
+@media (max-width: 1050px) and (min-width: 801px) {
+  .sidebar { width: 190px; }
+  .app-shell { margin-left: 190px; }
+  .brand { font-size: 17px; }
+}
+
+@media (max-width: 800px) and (min-width: 601px) {
+  .sidebar { width: 70px; }
+  .app-shell { margin-left: 70px; }
+}
+
+@media (max-width: 600px) {
+  .sidebar { width: 100%; background: #0d141d; }
+  .app-shell { margin-left: 0; }
+  .brand { font-size: 17px; }
+  .nav-item { font-size: 0; }
+  .schedule-panel tbody td:nth-child(2) { background: #111f2d; }
+  td:nth-child(2)::before { color: #8ac7ff; }
+  td:nth-child(3)::before,
+  td.acceptance-cell::before,
+  td.memo-cell::before { color: #8798aa; }
+  .acceptance-cell { border-color: #283646; }
+}

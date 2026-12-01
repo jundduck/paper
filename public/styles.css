@@ -33,7 +33,7 @@ tbody td:nth-child(3){background:#f7faef}
 .venue-link{border-bottom:3px solid transparent;padding-bottom:5px;transition:border-color .15s,color .15s}.venue-link:hover{border-bottom-color:#d6e2bb}.venue-link.countdown-selected{border-bottom-color:#88a650;color:#547330}.venue-link.countdown-selected .venue-year{color:#718a50}.venue-details{display:inline-flex;align-items:center;padding:5px;color:#9ca8a2;border-radius:4px}.venue-details:hover{color:#547330;background:#f0f5e6}.venue-details svg{width:14px;height:14px}.countdown-status{font-size:21px;font-weight:600;color:#d9eead;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 
-/* Papertrail: white surfaces, blue controls, distinct research areas. */
+/* Research Radar base surfaces and distinct research areas. */
 :root{color-scheme:light;--bg:#f7f9fc;--white:#ffffff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--green:#2563eb;--lime:#dbeafe;--ai:#2563eb;--robotics:#0f887b;--driving:#8052bd}
 body{background:var(--bg);color:var(--ink)}
 .sidebar{background:#ffffff;width:200px;padding:30px 18px;border-color:var(--line)}

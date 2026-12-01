@@ -1,4 +1,4 @@
-// Start locally and open the site; reuse an existing Papertrail server.
+// Start locally and open the site; reuse an existing Research Radar server.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { startServer } from '../server.mjs';
@@ -13,7 +13,7 @@ try {
 if (!running) {
   const { server } = await startServer();
   await once(server, 'listening');
-} else console.log(`Papertrail is already running: ${address}`);
+} else console.log(`Research Radar is already running: ${address}`);
 
 const command = process.platform === 'win32' ? 'rundll32.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
 const args = process.platform === 'win32' ? ['url.dll,FileProtocolHandler', address] : [address];

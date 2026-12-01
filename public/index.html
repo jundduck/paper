@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f9fc">
+  <meta name="theme-color" content="#0b1118">
   <meta name="description" content="AI, 로보틱스, 자율주행 학회와 저널의 논문 마감 및 개최 일정을 한곳에서 확인하세요.">
-  <title>Papertrail</title>
+  <title>Research Radar</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./notification.css">
+  <link rel="stylesheet" href="./theme-dark.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">본문으로 이동</a>
   <aside class="sidebar">
-    <a class="brand" href="./" aria-label="Papertrail 홈"><span class="brand-mark">P</span><span>Papertrail</span></a>
+    <a class="brand" href="./" aria-label="Research Radar 홈"><span class="brand-mark">R</span><span>Research Radar</span></a>
     <nav class="main-nav" aria-label="주 메뉴">
       <button class="nav-item active" data-nav="all"><span data-icon="grid"></span>전체 일정<span id="nav-total" class="nav-count">—</span></button>
       <button class="nav-item" data-nav="saved"><span data-icon="bookmark"></span>저장한 학회<span id="nav-saved" class="nav-count">0</span></button>
@@ -29,7 +30,7 @@
 
     <main id="main">
       <section class="intro">
-        <div><h1>Robotics Conferences &amp; Journals</h1></div>
+        <div><h1>Robotics &amp; AI Conferences &amp; Journals</h1></div>
         <div class="today-card"><span>TODAY IN SEOUL</span><strong id="today-date">—</strong><span id="today-weekday">—</span></div>
       </section>
 
@@ -45,7 +46,7 @@
           <div class="panel-footer"><span id="showing-count">일정 확인 중</span><span><span data-icon="info"></span>미확정 학회는 직전 회차 마감일 기준으로 정렬해요 · 예상 마감일로 표시하지는 않아요.</span></div>
         </div>
       </section>
-      <footer class="page-footer"><span class="footer-brand">Papertrail</span><a href="./study-abroad/">미국 로보틱스 지도</a><button id="footer-sources" class="text-button">출처 및 갱신 상태<span data-icon="arrow-up-right"></span></button></footer>
+      <footer class="page-footer"><span class="footer-brand">Research Radar</span><a href="./study-abroad/">미국 로보틱스 지도</a><button id="footer-sources" class="text-button">출처 및 갱신 상태<span data-icon="arrow-up-right"></span></button></footer>
     </main>
   </div>
   <dialog id="detail-dialog" aria-labelledby="dialog-title"><button id="close-dialog" class="icon-button dialog-close" aria-label="닫기"><span data-icon="x"></span></button><div id="dialog-content"></div></dialog>
