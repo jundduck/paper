@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f6f8fb">
   <meta name="description" content="AI, 로보틱스, 자율주행 학회와 저널의 논문 마감 및 개최 일정을 한곳에서 확인하세요.">
   <title>Paper Schedule</title>
+  <script src="./theme-init.js"></script>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./notification.css">
   <link rel="stylesheet" href="./theme-dark.css">
+  <link rel="stylesheet" href="./theme-light.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -26,7 +28,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div></div>
-      <div class="topbar-right"><button id="refresh" class="button secondary compact"><span data-icon="refresh"></span><span>Refresh</span></button></div>
+      <div class="topbar-right"><button id="theme-toggle" class="button secondary compact theme-toggle" type="button" aria-label="어두운 테마로 변경" title="어두운 테마로 변경"><span data-icon="moon"></span><span class="theme-toggle-label">Dark</span></button><button id="refresh" class="button secondary compact"><span data-icon="refresh"></span><span>Refresh</span></button></div>
     </header>
 
     <main id="main">

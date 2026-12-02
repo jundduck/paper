@@ -93,7 +93,13 @@ try {
   check('Historical milestones are explicitly labeled as prior editions', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row.previous')].every(row => /previous (submission|notification) \\(20\\d{2}\\)/.test(row.textContent))"));
   check('Full conference names wrap without ellipsis', await evaluate("[...document.querySelectorAll('.venue-name')].every(name => getComputedStyle(name).whiteSpace === 'normal' && getComputedStyle(name).textOverflow === 'clip')"));
   check('Robotics and AI heading', await evaluate("document.querySelector('h1').textContent === 'Robotics & AI Conferences & Journals'"));
-  check('Paper Schedule true-black theme', await evaluate("document.title === 'Paper Schedule' && getComputedStyle(document.body).colorScheme === 'dark' && document.querySelector('meta[name=theme-color]').content === '#000000'"));
+  check('Paper Schedule defaults to light theme', await evaluate("document.title === 'Paper Schedule' && document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).colorScheme === 'light' && document.querySelector('meta[name=theme-color]').content === '#f6f8fb'"));
+  await click('#theme-toggle');
+  check('Moon button switches to true-black theme', await evaluate("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).colorScheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && document.querySelector('#theme-toggle').textContent.trim() === 'Light'"));
+  await cdp('Page.reload'); await loaded();
+  check('Theme preference persists after reload', await evaluate("document.documentElement.dataset.theme === 'dark' && localStorage.getItem('papertrail-theme') === 'dark'"));
+  await click('#theme-toggle');
+  check('Sun button switches back to light theme', await evaluate("document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).colorScheme === 'light' && document.querySelector('#theme-toggle').textContent.trim() === 'Dark'"));
   const planTargets = [initial.conferences.find(c => c.type !== 'journal' && c.deadline), initial.conferences.find(c => c.type !== 'journal' && !c.deadline)].filter(Boolean);
   await evaluate(`localStorage.setItem('papertrail-saved', ${JSON.stringify(JSON.stringify(planTargets.map(c => c.id)))})`);
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');

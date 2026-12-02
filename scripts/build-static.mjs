@@ -14,9 +14,11 @@ await cp(resolve(root, 'public'), destination, { recursive: true });
 const assetVersion = encodeURIComponent(Date.now());
 const html = (await readFile(resolve(destination, 'index.html'), 'utf8'))
   .replace('<head>', '<head>\n  <meta name="paper-mode" content="static">')
+  .replace('./theme-init.js', `./theme-init.js?v=${assetVersion}`)
   .replace('./styles.css', `./styles.css?v=${assetVersion}`)
   .replace('./notification.css', `./notification.css?v=${assetVersion}`)
   .replace('./theme-dark.css', `./theme-dark.css?v=${assetVersion}`)
+  .replace('./theme-light.css', `./theme-light.css?v=${assetVersion}`)
   .replace('./app.js', `./app.js?v=${assetVersion}`);
 await writeFile(resolve(destination, 'index.html'), html);
 const studyHtml = (await readFile(resolve(destination, 'study-abroad/index.html'), 'utf8'))
