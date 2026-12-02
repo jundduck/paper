@@ -31,7 +31,7 @@ function applyTheme(theme) {
   const toggle = document.querySelector('#theme-toggle');
   if (toggle) {
     const dark = next === 'dark';
-    toggle.innerHTML = `${icon(dark ? 'sun' : 'moon')}<span class="theme-toggle-label">${dark ? 'Light' : 'Dark'}</span>`;
+    toggle.innerHTML = icon(dark ? 'sun' : 'moon');
     toggle.setAttribute('aria-label', dark ? '밝은 테마로 변경' : '어두운 테마로 변경');
     toggle.title = dark ? '밝은 테마로 변경' : '어두운 테마로 변경';
     toggle.setAttribute('aria-pressed', String(dark));

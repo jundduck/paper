@@ -95,11 +95,11 @@ try {
   check('Robotics and AI heading', await evaluate("document.querySelector('h1').textContent === 'Robotics & AI Conferences & Journals'"));
   check('Paper Schedule defaults to light theme', await evaluate("document.title === 'Paper Schedule' && document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).colorScheme === 'light' && document.querySelector('meta[name=theme-color]').content === '#f6f8fb'"));
   await click('#theme-toggle');
-  check('Moon button switches to true-black theme', await evaluate("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).colorScheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && document.querySelector('#theme-toggle').textContent.trim() === 'Light'"));
+  check('Moon button switches to true-black theme', await evaluate("document.documentElement.dataset.theme === 'dark' && getComputedStyle(document.body).colorScheme === 'dark' && getComputedStyle(document.body).backgroundColor === 'rgb(0, 0, 0)' && document.querySelector('#theme-toggle').textContent.trim() === '' && document.querySelector('#theme-toggle').getAttribute('aria-label') === '밝은 테마로 변경'"));
   await cdp('Page.reload'); await loaded();
   check('Theme preference persists after reload', await evaluate("document.documentElement.dataset.theme === 'dark' && localStorage.getItem('papertrail-theme') === 'dark'"));
   await click('#theme-toggle');
-  check('Sun button switches back to light theme', await evaluate("document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).colorScheme === 'light' && document.querySelector('#theme-toggle').textContent.trim() === 'Dark'"));
+  check('Sun button switches back to light theme', await evaluate("document.documentElement.dataset.theme === 'light' && getComputedStyle(document.body).colorScheme === 'light' && document.querySelector('#theme-toggle').textContent.trim() === '' && document.querySelector('#theme-toggle').getAttribute('aria-label') === '어두운 테마로 변경'"));
   const planTargets = [initial.conferences.find(c => c.type !== 'journal' && c.deadline), initial.conferences.find(c => c.type !== 'journal' && !c.deadline)].filter(Boolean);
   await evaluate(`localStorage.setItem('papertrail-saved', ${JSON.stringify(JSON.stringify(planTargets.map(c => c.id)))})`);
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');
