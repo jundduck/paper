@@ -62,7 +62,7 @@ export async function startServer() {
   server.headersTimeout = 10000;
   server.on('error', error => { console.error(`서버 시작 실패: ${error.message}`); process.exitCode = 1; store.stop(); });
   server.listen(port, host, () => {
-    console.log(`Research Radar · http://${host}:${port}`);
+    console.log(`Paper Schedule · http://${host}:${port}`);
     console.log(`공식 출처 확인 주기: ${intervalMinutes}분. 서버가 실행 중일 때 자동 동기화합니다.`);
     if (process.env.DISABLE_AUTO_SYNC !== '1') store.start();
     else { store.sync.message = '자동 동기화가 꺼져 있습니다. 저장된 공식 일정만 표시합니다.'; }

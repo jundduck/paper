@@ -2,6 +2,8 @@ const STATIC_MODE = document.querySelector('meta[name="paper-mode"]')?.content =
 const paths = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   bookmark: '<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/>',
+  route: '<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a3 3 0 0 0 3-3v-1a3 3 0 0 0-3-3h-1a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h5"/>',
+  robot: '<path d="M12 3v3m-2-3h4M7 9h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3Z"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/><path d="M9 17h6M4 13H2v3m18-3h2v3"/>',
   shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/>',
   refresh: '<path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/>',
   stack: '<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5"/>',
@@ -34,10 +36,14 @@ const normalizeMemos = value => value && typeof value === 'object' && !Array.isA
   ? Object.fromEntries(Object.entries(value).filter(([, memo]) => typeof memo === 'string').map(([id, memo]) => [id, memo.slice(0, 200)]))
   : {};
 const initialMemos = normalizeMemos(storage.get('papertrail-memos', {}));
+const normalizePlanStatuses = value => value && typeof value === 'object' && !Array.isArray(value)
+  ? Object.fromEntries(Object.entries(value).filter(([, status]) => ['planned', 'submitted', 'accepted', 'rejected'].includes(status)))
+  : {};
+const initialPlanStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {}));
 const state = {
   conferences: [], sync: {}, category: 'all', nav: 'all', search: '', year: 'all', status: 'all',
   timezone: storage.get('papertrail-timezone', 'Asia/Seoul'), saved: new Set(Array.isArray(initialSaved) ? initialSaved.filter(x => typeof x === 'string') : []),
-  memos: initialMemos, reverse: false, loaded: false,
+  memos: initialMemos, planStatuses: initialPlanStatuses, reverse: false, loaded: false,
 };
 if (!(state.timezone in zoneNames)) state.timezone = 'Asia/Seoul';
 $('#timezone').value = state.timezone;
@@ -172,7 +178,7 @@ function acceptanceMarkup(c, detailed = false) {
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
 function renderDeadlineFlow() {
-  const conferences = state.conferences.filter(c => c.type !== 'journal').slice().sort((a, b) => {
+  const conferences = state.conferences.filter(c => c.type !== 'journal' && state.saved.has(c.id)).slice().sort((a, b) => {
     const rank = { upcoming: 0, pending: 0, closed: 1 };
     const group = (rank[statusOf(a)] ?? 2) - (rank[statusOf(b)] ?? 2);
     if (group) return group;
@@ -182,6 +188,10 @@ function renderDeadlineFlow() {
     if (Boolean(a.deadline) !== Boolean(b.deadline)) return a.deadline ? -1 : 1;
     return a.acronym.localeCompare(b.acronym);
   });
+  if (!conferences.length) {
+    $('#deadline-flow').innerHTML = '<div class="flow-loading plan-flow-empty"><strong>저장한 학회가 아직 없습니다.</strong><span>전체 일정에서 북마크를 누르면 이곳에 투고 흐름이 만들어집니다.</span><button class="button secondary" data-plan-browse>학회 저장하러 가기</button></div>';
+    return;
+  }
   $('#deadline-flow').innerHTML = conferences.map(c => {
     const status = statusOf(c);
     const confirmed = Boolean(c.deadline);
@@ -200,6 +210,62 @@ function renderDeadlineFlow() {
       </a>
     </div>`;
   }).join('');
+}
+function notificationSortDay(c) {
+  if (c.notificationDate) return dateKey(c.notificationDate);
+  if (c.notification?.date && /^\d{4}-\d{2}-\d{2}$/.test(c.notification.date)) return c.notification.date;
+  return sortDay(c);
+}
+function nextSubmissionTarget(c) {
+  const after = notificationSortDay(c) || sortDay(c);
+  const candidates = state.conferences.filter(candidate => candidate.id !== c.id && candidate.type !== 'journal' && sortDay(candidate) && (!after || sortDay(candidate) > after)).sort((a, b) => sortDay(a).localeCompare(sortDay(b)));
+  return candidates.find(candidate => state.saved.has(candidate.id))
+    || candidates.find(candidate => candidate.category === c.category)
+    || candidates[0]
+    || state.conferences.find(candidate => candidate.id !== c.id && candidate.type === 'journal' && state.saved.has(candidate.id))
+    || state.conferences.find(candidate => candidate.id !== c.id && candidate.type === 'journal');
+}
+function planDeadlineText(c) {
+  if (c.type === 'journal') return '상시 투고';
+  if (!c.deadline) return '공식 마감 확인 대기';
+  const shown = milestoneDate(c.deadline);
+  return `${shown.date}${shown.time ? ` · ${shown.time}` : ''}`;
+}
+function planNotificationText(c) {
+  if (c.type === 'journal') return c.notificationPolicy?.label || '심사 후 개별 안내';
+  if (c.notificationDate) return milestoneDate(c.notificationDate).date;
+  if (c.notification?.date) return `${c.notification.edition === c.year ? '' : `직전 ${c.notification.edition} · `}${c.notification.date.replaceAll('-', '.')}`;
+  return '결과 일정 확인 대기';
+}
+function renderSubmissionPlan() {
+  const saved = state.conferences.filter(c => state.saved.has(c.id)).slice().sort((a, b) => {
+    if (cRank(a) !== cRank(b)) return cRank(a) - cRank(b);
+    return (sortDay(a) || '9999').localeCompare(sortDay(b) || '9999');
+  });
+  if (!saved.length) {
+    $('#submission-plan').innerHTML = '<div class="plan-empty"><span data-icon="bookmark"></span><strong>투고 계획에 넣을 학회를 저장해 주세요.</strong><p>전체 일정의 북마크를 누르면 마감 → 결과 → Accept/Reject 경로가 자동으로 연결됩니다.</p><button class="button secondary" data-plan-browse>전체 일정 보기</button></div>';
+    document.querySelectorAll('#submission-plan [data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+    return;
+  }
+  $('#submission-plan').innerHTML = saved.map(c => {
+    const next = nextSubmissionTarget(c);
+    const status = state.planStatuses[c.id] || 'planned';
+    const nextDeadline = next ? planDeadlineText(next) : '후속 목표 직접 지정';
+    const acceptedAction = c.type === 'journal' ? '최종 원고 교정 · 출판 절차' : 'Camera-ready · 발표 준비';
+    return `<article class="submission-plan-card is-${escapeHtml(status)}">
+      <header><div><a href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.acronym)} <small>${c.year || 'JOURNAL'}</small></a><span>${escapeHtml(c.name)}</span></div><label><span class="sr-only">${escapeHtml(c.acronym)} 진행 상태</span><select data-plan-status="${escapeHtml(c.id)}"><option value="planned"${status === 'planned' ? ' selected' : ''}>계획</option><option value="submitted"${status === 'submitted' ? ' selected' : ''}>투고 완료</option><option value="accepted"${status === 'accepted' ? ' selected' : ''}>Accept</option><option value="rejected"${status === 'rejected' ? ' selected' : ''}>Reject</option></select></label></header>
+      <div class="submission-route"><div class="route-node"><span>01 · SUBMIT</span><strong>${escapeHtml(planDeadlineText(c))}</strong></div><i></i><div class="route-node"><span>02 · DECISION</span><strong>${escapeHtml(planNotificationText(c))}</strong></div></div>
+      <div class="decision-branches"><div class="decision-accept"><span>ACCEPT</span><strong>${escapeHtml(acceptedAction)}</strong><small>발표 자료와 박사 지원 포트폴리오에 반영</small></div><div class="decision-reject"><span>REJECT</span><strong>${next ? `${escapeHtml(next.acronym)} ${next.year || 'J'}` : '다음 타깃 재설정'}</strong><small>${escapeHtml(nextDeadline)} · 리뷰 반영 후 재투고</small></div></div>
+    </article>`;
+  }).join('');
+}
+function cRank(c) { return c.type === 'journal' ? 1 : 0; }
+function renderViews() {
+  const planning = state.nav === 'plan';
+  $('#plan-view').hidden = !planning;
+  $('#schedule-view').hidden = planning;
+  $('#schedule-intro').hidden = planning;
+  document.body.classList.toggle('plan-mode', planning);
 }
 function renderRows() {
   const rows = filteredConferences();
@@ -231,7 +297,7 @@ function renderSync() {
   $('#sync-summary').title = `${s.message || ''}\n다음 갱신: ${s.nextSyncAt ? dateText(s.nextSyncAt, true) : STATIC_MODE ? '30분 간격 예약 실행 · 지연 가능' : '서버 시작 후 예약'}`;
   if (busy && !refreshTimer) refreshTimer = setTimeout(() => { refreshTimer = null; fetchData(); }, 2500);
 }
-function renderAll() { renderStats(); renderDeadlineFlow(); renderRows(); renderSync(); }
+function renderAll() { renderStats(); renderViews(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); renderSync(); }
 
 function showDetail(id) {
   const c = state.conferences.find(c => c.id === id);
@@ -260,7 +326,7 @@ function toggleSaved(id) {
   const wasSaved = state.saved.has(id);
   if (wasSaved) state.saved.delete(id); else state.saved.add(id);
   storage.set('papertrail-saved', [...state.saved]);
-  renderStats(); renderRows();
+  renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows();
   if ($('#detail-dialog').open && $('#dialog-content [data-save]')) { showDetail(id); $('#dialog-content [data-save]')?.focus(); }
   showToast(wasSaved ? '저장한 학회에서 제외했어요.' : '학회를 저장했어요. 이 브라우저에서 다시 확인할 수 있어요.');
 }
@@ -315,7 +381,8 @@ document.addEventListener('click', event => {
   const save = event.target.closest('[data-save]'); if (save) { toggleSaved(save.dataset.save); return; }
   const category = event.target.closest('[data-category]'); if (category) { state.category = category.dataset.category; renderRows(); return; }
   const area = event.target.closest('button[data-area]'); if (area) { state.category = area.dataset.area; state.nav = 'all'; renderRows(); return; }
-  const nav = event.target.closest('[data-nav]'); if (nav) { state.nav = nav.dataset.nav; resetFilters(); return; }
+  const nav = event.target.closest('[data-nav]'); if (nav) { state.nav = nav.dataset.nav; resetFilters(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const browse = event.target.closest('[data-plan-browse]'); if (browse) { state.nav = 'all'; resetFilters(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 });
 $('#search').addEventListener('input', event => { state.search = event.target.value.trim(); renderRows(); });
 document.addEventListener('input', event => {
@@ -327,6 +394,13 @@ document.addEventListener('input', event => {
 });
 $('#year-filter').addEventListener('change', event => { state.year = event.target.value; renderRows(); });
 $('#status-filter').addEventListener('change', event => { state.status = event.target.value; renderRows(); });
+document.addEventListener('change', event => {
+  const planStatus = event.target.closest('[data-plan-status]');
+  if (!planStatus) return;
+  state.planStatuses[planStatus.dataset.planStatus] = planStatus.value;
+  storage.set('papertrail-plan-status', state.planStatuses);
+  renderSubmissionPlan();
+});
 $('#timezone').addEventListener('change', event => { state.timezone = event.target.value; storage.set('papertrail-timezone', state.timezone); renderAll(); });
 $('#sort-deadline').addEventListener('click', () => { state.reverse = !state.reverse; $('#sort-deadline').closest('th').setAttribute('aria-sort', state.reverse ? 'descending' : 'ascending'); renderRows(); });
 $('#reset-filters').addEventListener('click', resetFilters);
@@ -346,8 +420,9 @@ $('#detail-dialog').addEventListener('keydown', event => {
 $('#detail-dialog').addEventListener('click', event => { if (event.target === $('#detail-dialog')) { const rect = event.target.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.target.close(); } });
 document.addEventListener('keydown', event => { if (event.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && !$('#detail-dialog').open) { event.preventDefault(); $('#search').focus(); } });
 window.addEventListener('storage', event => {
-  if (event.key === 'papertrail-saved') { const saved = storage.get('papertrail-saved', []); state.saved = new Set(Array.isArray(saved) ? saved : []); renderStats(); renderRows(); }
+  if (event.key === 'papertrail-saved') { const saved = storage.get('papertrail-saved', []); state.saved = new Set(Array.isArray(saved) ? saved : []); renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); }
   if (event.key === 'papertrail-memos') { state.memos = normalizeMemos(storage.get('papertrail-memos', {})); renderRows(); }
+  if (event.key === 'papertrail-plan-status') { state.planStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {})); renderSubmissionPlan(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchData(); });
 renderStats();

@@ -1,4 +1,4 @@
-# Research Radar · 학회 일정 모음
+# Paper Schedule · 학회 일정 모음
 
 이미지에 있던 AI, Robotics, Autonomous Driving 학회·저널 17개를 모아 보는 웹사이트입니다. 공식 출처에서 확인한 일정만 사용하며, 미발표 날짜는 빈 상태로 유지합니다. 2027년 학회들과 ICRA·ICLR·AAAI·ECCV 2028년 회차를 추적합니다. 새 회차가 되면 `data/seed.json`에서 연도와 출처를 갱신해야 합니다.
 
@@ -10,7 +10,7 @@ GitHub Pages 정적 배포와 30분 간격 공식 출처 확인을 지원합니�
 
 Node.js 22 이상(권장 24)이 필요합니다. 외부 npm 패키지가 없어 설치 단계가 없습니다.
 
-Windows에서는 **`start.cmd`를 더블클릭**하면 서버와 브라우저가 열립니다. 이미 실행 중인 Research Radar 서버가 있으면 그 사이트를 엽니다. 새로 시작한 서버의 터미널 창을 열어 두어야 자동 갱신이 계속됩니다.
+Windows에서는 **`start.cmd`를 더블클릭**하면 서버와 브라우저가 열립니다. 이미 실행 중인 Paper Schedule 서버가 있으면 그 사이트를 엽니다. 새로 시작한 서버의 터미널 창을 열어 두어야 자동 갱신이 계속됩니다.
 
 ```powershell
 cd 'C:\Users\LEEJUNSEOK\Desktop\Paper'

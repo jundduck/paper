@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1118">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="AI, 로보틱스, 자율주행 학회와 저널의 논문 마감 및 개최 일정을 한곳에서 확인하세요.">
-  <title>Research Radar</title>
+  <title>Paper Schedule</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./notification.css">
@@ -15,10 +15,11 @@
 <body>
   <a href="#main" class="skip-link">본문으로 이동</a>
   <aside class="sidebar">
-    <a class="brand" href="./" aria-label="Research Radar 홈"><span class="brand-mark">R</span><span>Research Radar</span></a>
+    <a class="brand" href="./" aria-label="Paper Schedule 홈"><span class="brand-mark" data-icon="robot"></span><span>Paper Schedule</span></a>
     <nav class="main-nav" aria-label="주 메뉴">
       <button class="nav-item active" data-nav="all"><span data-icon="grid"></span>전체 일정<span id="nav-total" class="nav-count">—</span></button>
       <button class="nav-item" data-nav="saved"><span data-icon="bookmark"></span>저장한 학회<span id="nav-saved" class="nav-count">0</span></button>
+      <button class="nav-item" data-nav="plan"><span data-icon="route"></span>Research Plan</button>
     </nav>
   </aside>
 
@@ -29,23 +30,82 @@
     </header>
 
     <main id="main">
-      <section class="intro">
+      <section class="intro" id="schedule-intro">
         <div><h1>Robotics &amp; AI Conferences &amp; Journals</h1></div>
         <div class="today-card"><span>TODAY IN SEOUL</span><strong id="today-date">—</strong><span id="today-weekday">—</span></div>
       </section>
 
-      <section class="deadline-flow-section" aria-labelledby="deadline-flow-title">
-        <div class="flow-heading">
-          <div><span class="flow-eyebrow">DEADLINE FLOW</span><h2 id="deadline-flow-title">학회 일정 흐름</h2></div>
-          <div class="flow-legend" aria-label="일정 상태"><span><i class="flow-dot confirmed"></i>공식 마감</span><span><i class="flow-dot pending"></i>확인 대기</span></div>
+      <section id="plan-view" class="plan-view" hidden aria-labelledby="plan-title">
+        <div class="plan-hero">
+          <div>
+            <span class="plan-kicker">PERSONAL RESEARCH PLAN</span>
+            <h1 id="plan-title">Research &amp; Degree Plan</h1>
+            <p>저장한 학회의 투고 결과에 따른 다음 선택과 연세대 컴퓨터과학과 석사 4학기 계획을 함께 관리합니다.</p>
+          </div>
+          <div class="plan-start-card"><span>MASTER'S PROGRAM</span><strong>2027.03 → 2029.02</strong><small>4 semesters · thesis track</small></div>
         </div>
-        <div class="flow-scroller" tabindex="0" aria-label="학회 마감 일정을 가로로 스크롤">
-          <div id="deadline-flow" class="deadline-flow" role="list"><div class="flow-loading">일정 흐름을 불러오고 있어요.</div></div>
-        </div>
-        <p class="flow-help">가까운 마감부터 왼쪽에서 오른쪽으로 이어집니다. 미확정 일정은 직전 회차 마감일을 기준으로 정렬하지만 예상 날짜로 표시하지 않습니다.</p>
+
+        <section class="deadline-flow-section plan-block" aria-labelledby="deadline-flow-title">
+          <div class="flow-heading">
+            <div><span class="flow-eyebrow">SAVED DEADLINE FLOW</span><h2 id="deadline-flow-title">저장한 학회 일정 흐름</h2></div>
+            <div class="flow-legend" aria-label="일정 상태"><span><i class="flow-dot confirmed"></i>공식 마감</span><span><i class="flow-dot pending"></i>확인 대기</span></div>
+          </div>
+          <div class="flow-scroller" tabindex="0" aria-label="저장한 학회의 마감 일정을 가로로 스크롤">
+            <div id="deadline-flow" class="deadline-flow" role="list"><div class="flow-loading">저장한 학회 일정을 불러오고 있어요.</div></div>
+          </div>
+          <p class="flow-help">가까운 마감부터 왼쪽에서 오른쪽으로 이어집니다. 미확정 일정은 직전 회차 마감일을 기준으로 정렬하지만 예상 날짜로 표시하지 않습니다.</p>
+        </section>
+
+        <section class="plan-block submission-strategy" aria-labelledby="submission-plan-title">
+          <div class="plan-section-heading"><div><span class="plan-kicker">ACCEPT / REJECT PLAN</span><h2 id="submission-plan-title">투고 결과별 다음 경로</h2></div><p>저장한 학회의 결과 상태를 선택하면 이 브라우저에 기록됩니다.</p></div>
+          <div id="submission-plan" class="submission-plan-grid"><div class="plan-empty">저장한 학회를 불러오고 있어요.</div></div>
+        </section>
+
+        <section class="plan-block degree-plan" aria-labelledby="degree-plan-title">
+          <div class="plan-section-heading"><div><span class="plan-kicker">YONSEI CS · MASTER'S</span><h2 id="degree-plan-title">4학기 학위 로드맵</h2></div><p>계획 기준: 대학원 27학점 · 보충과목 9학점 · 학위논문</p></div>
+          <div class="degree-summary-grid" aria-label="졸업요건 요약">
+            <article><span>MAJOR CREDITS</span><strong>27 / 27</strong><p>9개 과목 계획 · 컴퓨터과학과 최소 15학점</p></article>
+            <article><span>GPA</span><strong>3.0 / 4.3+</strong><p>종합시험 대체: A- 이상 2과목 + B+ 이상 1과목</p></article>
+            <article><span>ENGLISH</span><strong>TOEIC 630+</strong><p>또는 TOEFL 61 이상</p></article>
+            <article><span>THESIS</span><strong>2028-2</strong><p>논문 심사·졸업요건 최종 완료 목표</p></article>
+          </div>
+
+          <div class="semester-roadmap">
+            <article class="semester-card">
+              <header><span>SEMESTER 01</span><strong>2027-1</strong><small>기초·연구 방향 확정</small></header>
+              <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b></div>
+              <ul><li>로봇러닝</li><li>기계학습및패턴인식</li><li>강화학습의이론적기초</li></ul>
+              <footer>보충 · 자료구조</footer>
+            </article>
+            <article class="semester-card">
+              <header><span>SEMESTER 02</span><strong>2027-2</strong><small>논문 투고·박사 지원 준비</small></header>
+              <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b></div>
+              <ul><li>학습기반3차원복원개론</li><li>인간-로봇상호작용및보조로보틱스</li><li>뉴럴3D비전 (EE)</li></ul>
+              <footer>보충 · 운영체제 <em>9월 미국 박사 지원</em></footer>
+            </article>
+            <article class="semester-card">
+              <header><span>SEMESTER 03</span><strong>2028-1</strong><small>전공학점 완료·논문 구체화</small></header>
+              <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b><span>+</span><b>연구지도1</b></div>
+              <ul><li>휴먼로보틱스 (ME)</li><li>컴퓨터비전 (EE)</li><li>컴퓨터그래픽스및응용 (EE)</li></ul>
+              <footer>보충 · 컴퓨터아키텍처 <em>4월 김재철 AI 박사 지원</em></footer>
+            </article>
+            <article class="semester-card final-semester">
+              <header><span>SEMESTER 04</span><strong>2028-2</strong><small>논문·졸업 마무리</small></header>
+              <div class="semester-credit"><b>학위논문</b><span>+</span><b>연구지도2</b></div>
+              <ul><li>학위논문 심사 및 최종본 제출</li><li>영어성적·종합시험 대체요건 확인</li><li>부족한 보충과목 또는 졸업요건 보완</li></ul>
+              <footer>졸업 목표 · 2029년 2월</footer>
+            </article>
+          </div>
+
+          <div class="degree-details-grid">
+            <article class="requirement-card"><h3>졸업요건 체크</h3><ul><li><span>전공</span>27학점 · 최소 CS 15학점</li><li><span>성적</span>평점 3.0 / 4.3 이상</li><li><span>영어</span>TOEIC 630 또는 TOEFL 61 이상</li><li><span>종합시험</span>A- 이상 2과목 + B+ 이상 1과목으로 대체 가능</li><li><span>논문</span>학위논문 심사 및 제출</li><li><span>보충</span>학부 보충과목 최대 12학점</li></ul></article>
+            <article class="course-pool-card"><h3>과목 후보군</h3><div><span>1학기</span><p><b>선택</b> 로봇러닝 · 기계학습및패턴인식 · 강화학습의이론적기초 · 휴먼로보틱스 · 컴퓨터그래픽스및응용</p><p><b>후보</b> 자연어처리를위한딥러닝 · 기계학습및프로그래밍 · 신경망 · 최적제어및강화학습</p></div><div><span>2학기</span><p><b>선택</b> 학습기반3차원복원개론 · 인간-로봇상호작용및보조로보틱스 · 뉴럴3D비전 · 컴퓨터비전</p><p><b>후보</b> 대규모학습및추론 · 딥러닝특론 · 고급영상생성특론 · 패턴인식시스템</p></div></article>
+          </div>
+          <div class="plan-source-links"><span>OFFICIAL REFERENCES</span><a href="https://cs.yonsei.ac.kr/graduate/academic/paper03.do" target="_blank" rel="noopener noreferrer">컴퓨터과학과 학위논문 안내</a><a href="https://graduate.yonsei.ac.kr/theology/board02/board_graduate.do?article.offset=30&amp;articleLimit=10&amp;articleNo=484042&amp;mode=view#/list" target="_blank" rel="noopener noreferrer">대학원 졸업요건 안내</a><a href="https://cs.yonsei.ac.kr/graduate/board/notice.do?mode=view&amp;articleNo=464079&amp;article.offset=0&amp;articleLimit=10&amp;srSearchVal=26-1%ED%95%99%EA%B8%B0+%ED%95%99%EC%9C%84%EB%85%BC%EB%AC%B8+%EC%97%B0%EA%B5%AC%EA%B3%84%ED%9A%8D%EC%84%9C+%EC%A0%9C%EC%B6%9C+%EB%B0%8F+%EB%85%BC%EB%AC%B8%EC%8B%AC%EC%82%AC+%EC%9D%BC%EC%A0%95+%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">학위논문 일정 공지</a></div>
+        </section>
       </section>
 
-      <section class="schedule-section" aria-labelledby="schedule-title">
+      <section class="schedule-section" id="schedule-view" aria-labelledby="schedule-title">
         <div class="section-heading"><div class="section-title-group"><h2 id="schedule-title">전체 일정</h2><span id="result-count" class="result-count">—</span></div></div>
         <div class="schedule-panel">
           <div class="panel-toolbar list-only"><label class="search-box"><span data-icon="search"></span><input id="search" type="search" placeholder="학회 이름으로 검색" aria-label="학회 이름으로 검색"><kbd>/</kbd></label></div>
@@ -57,7 +117,7 @@
           <div class="panel-footer"><span id="showing-count">일정 확인 중</span><span><span data-icon="info"></span>미확정 학회는 직전 회차 마감일 기준으로 정렬해요 · 예상 마감일로 표시하지는 않아요.</span></div>
         </div>
       </section>
-      <footer class="page-footer"><span class="footer-brand">Research Radar</span><a href="./study-abroad/">미국 로보틱스 지도</a><button id="footer-sources" class="text-button">출처 및 갱신 상태<span data-icon="arrow-up-right"></span></button></footer>
+      <footer class="page-footer"><span class="footer-brand">Paper Schedule</span><a href="./study-abroad/">미국 로보틱스 지도</a><button id="footer-sources" class="text-button">출처 및 갱신 상태<span data-icon="arrow-up-right"></span></button></footer>
     </main>
   </div>
   <dialog id="detail-dialog" aria-labelledby="dialog-title"><button id="close-dialog" class="icon-button dialog-close" aria-label="닫기"><span data-icon="x"></span></button><div id="dialog-content"></div></dialog>
