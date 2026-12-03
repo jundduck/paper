@@ -42,9 +42,9 @@
           <div>
             <span class="plan-kicker">PERSONAL RESEARCH PLAN</span>
             <h1 id="plan-title">Research &amp; Degree Plan</h1>
-            <p>저장한 학회의 투고 결과에 따른 다음 선택과 연세대 컴퓨터과학과 석사 4학기 계획을 함께 관리합니다.</p>
+            <p>저장한 학회의 투고 결과에 따른 다음 선택과 연세대 컴퓨터과학과 석사 3학기 조기졸업 계획을 함께 관리합니다.</p>
           </div>
-          <div class="plan-start-card"><span>MASTER'S PROGRAM</span><strong>2027.03 → 2029.02</strong><small>4 semesters · thesis track</small></div>
+          <div class="plan-start-card"><span>EARLY GRADUATION TARGET</span><strong>2027.03 → 2028.08</strong><small>3 semesters · thesis track</small></div>
         </div>
 
         <section class="deadline-flow-section plan-block" aria-labelledby="deadline-flow-title">
@@ -64,13 +64,7 @@
         </section>
 
         <section class="plan-block degree-plan" aria-labelledby="degree-plan-title">
-          <div class="plan-section-heading"><div><span class="plan-kicker">YONSEI CS · MASTER'S</span><h2 id="degree-plan-title">4학기 학위 로드맵</h2></div><p>계획 기준: 대학원 27학점 · 보충과목 9학점 · 학위논문</p></div>
-          <div class="degree-summary-grid" aria-label="졸업요건 요약">
-            <article><span>MAJOR CREDITS</span><strong>27 / 27</strong><p>9개 과목 계획 · 컴퓨터과학과 최소 15학점</p></article>
-            <article><span>GPA</span><strong>3.0 / 4.3+</strong><p>종합시험 대체: A- 이상 2과목 + B+ 이상 1과목</p></article>
-            <article><span>ENGLISH</span><strong>TOEIC 630+</strong><p>또는 TOEFL 61 이상</p></article>
-            <article><span>THESIS</span><strong>2028-2</strong><p>논문 심사·졸업요건 최종 완료 목표</p></article>
-          </div>
+          <div class="plan-section-heading"><div><span class="plan-kicker">YONSEI CS · MASTER'S</span><h2 id="degree-plan-title">3학기 조기졸업 로드맵</h2></div><p>계획 기준: 대학원 27학점 · 보충과목 9학점 · 2028년 8월 조기졸업 목표</p></div>
 
           <div class="semester-roadmap">
             <article class="semester-card">
@@ -91,16 +85,21 @@
               <ul><li>휴먼로보틱스 (ME)</li><li>컴퓨터비전 (EE)</li><li>컴퓨터그래픽스및응용 (EE)</li></ul>
               <footer>보충 · 컴퓨터아키텍처 <em>4월 김재철 AI 박사 지원</em></footer>
             </article>
-            <article class="semester-card final-semester">
-              <header><span>SEMESTER 04</span><strong>2028-2</strong><small>논문·졸업 마무리</small></header>
-              <div class="semester-credit"><b>학위논문</b><span>+</span><b>연구지도2</b></div>
-              <ul><li>학위논문 심사 및 최종본 제출</li><li>영어성적·종합시험 대체요건 확인</li><li>부족한 보충과목 또는 졸업요건 보완</li></ul>
-              <footer>졸업 목표 · 2029년 2월</footer>
+            <article class="semester-card visiting-semester">
+              <header><span>SEMESTER 04</span><strong>2028-2</strong><small>미국 방문연구원 · Research Lab</small></header>
+              <div class="semester-placeholder" aria-label="방문 연구실 계획 입력을 위한 공란"></div>
             </article>
           </div>
 
           <div class="degree-details-grid">
-            <article class="requirement-card"><h3>졸업요건 체크</h3><ul><li><span>전공</span>27학점 · 최소 CS 15학점</li><li><span>성적</span>평점 3.0 / 4.3 이상</li><li><span>영어</span>TOEIC 630 또는 TOEFL 61 이상</li><li><span>종합시험</span>A- 이상 2과목 + B+ 이상 1과목으로 대체 가능</li><li><span>논문</span>학위논문 심사 및 제출</li><li><span>보충</span>학부 보충과목 최대 12학점</li></ul></article>
+            <article class="requirement-card"><h3>졸업요건 체크</h3><ul>
+              <li data-requirement-row="major"><button type="button" class="requirement-toggle" data-requirement="major" aria-pressed="false" aria-label="전공 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">전공</span><span class="requirement-text">27학점 · 최소 CS 15학점</span></li>
+              <li data-requirement-row="gpa"><button type="button" class="requirement-toggle" data-requirement="gpa" aria-pressed="false" aria-label="성적 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">성적</span><span class="requirement-text">평점 3.0 / 4.3 이상</span></li>
+              <li data-requirement-row="english"><button type="button" class="requirement-toggle" data-requirement="english" aria-pressed="false" aria-label="영어 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">영어</span><span class="requirement-text">TOEIC 630 또는 TOEFL 61 이상</span></li>
+              <li data-requirement-row="exam"><button type="button" class="requirement-toggle" data-requirement="exam" aria-pressed="false" aria-label="종합시험 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">종합시험</span><span class="requirement-text">A- 이상 2과목 + B+ 이상 1과목으로 대체 가능</span></li>
+              <li data-requirement-row="thesis"><button type="button" class="requirement-toggle" data-requirement="thesis" aria-pressed="false" aria-label="논문 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">논문</span><span class="requirement-text">학위논문 심사 및 제출</span></li>
+              <li data-requirement-row="supplement"><button type="button" class="requirement-toggle" data-requirement="supplement" aria-pressed="false" aria-label="보충 요건 완료 표시"><span aria-hidden="true">✓</span></button><span class="requirement-label">보충</span><span class="requirement-text">학부 보충과목 최대 12학점</span></li>
+            </ul></article>
             <article class="course-pool-card"><h3>과목 후보군</h3><div><span>1학기</span><p><b>선택</b> 로봇러닝 · 기계학습및패턴인식 · 강화학습의이론적기초 · 휴먼로보틱스 · 컴퓨터그래픽스및응용</p><p><b>후보</b> 자연어처리를위한딥러닝 · 기계학습및프로그래밍 · 신경망 · 최적제어및강화학습</p></div><div><span>2학기</span><p><b>선택</b> 학습기반3차원복원개론 · 인간-로봇상호작용및보조로보틱스 · 뉴럴3D비전 · 컴퓨터비전</p><p><b>후보</b> 대규모학습및추론 · 딥러닝특론 · 고급영상생성특론 · 패턴인식시스템</p></div></article>
           </div>
           <div class="plan-source-links"><span>OFFICIAL REFERENCES</span><a href="https://cs.yonsei.ac.kr/graduate/academic/paper03.do" target="_blank" rel="noopener noreferrer">컴퓨터과학과 학위논문 안내</a><a href="https://graduate.yonsei.ac.kr/theology/board02/board_graduate.do?article.offset=30&amp;articleLimit=10&amp;articleNo=484042&amp;mode=view#/list" target="_blank" rel="noopener noreferrer">대학원 졸업요건 안내</a><a href="https://cs.yonsei.ac.kr/graduate/board/notice.do?mode=view&amp;articleNo=464079&amp;article.offset=0&amp;articleLimit=10&amp;srSearchVal=26-1%ED%95%99%EA%B8%B0+%ED%95%99%EC%9C%84%EB%85%BC%EB%AC%B8+%EC%97%B0%EA%B5%AC%EA%B3%84%ED%9A%8D%EC%84%9C+%EC%A0%9C%EC%B6%9C+%EB%B0%8F+%EB%85%BC%EB%AC%B8%EC%8B%AC%EC%82%AC+%EC%9D%BC%EC%A0%95+%EC%95%88%EB%82%B4" target="_blank" rel="noopener noreferrer">학위논문 일정 공지</a></div>

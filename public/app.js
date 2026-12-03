@@ -49,7 +49,30 @@ const storage = {
   get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Private mode keeps session state. */ } },
 };
-const initialSaved = storage.get('papertrail-saved', []);
+const SAVED_KEY = 'papertrail-saved';
+const SAVED_COOKIE = 'paper_schedule_saved_v1';
+const REQUIREMENTS_KEY = 'papertrail-degree-requirements';
+const requirementIds = new Set(['major', 'gpa', 'english', 'exam', 'thesis', 'supplement']);
+function readSavedCookie() {
+  try {
+    const raw = document.cookie.split('; ').find(value => value.startsWith(`${SAVED_COOKIE}=`))?.slice(SAVED_COOKIE.length + 1);
+    const value = raw ? JSON.parse(decodeURIComponent(raw)) : [];
+    return Array.isArray(value) ? value.filter(id => typeof id === 'string') : [];
+  } catch { return []; }
+}
+function readSavedIds() {
+  const local = storage.get(SAVED_KEY, []);
+  return [...new Set([...(Array.isArray(local) ? local : []), ...readSavedCookie()].filter(id => typeof id === 'string'))];
+}
+function persistSavedIds(saved) {
+  const value = [...saved];
+  try {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${SAVED_COOKIE}=${encodeURIComponent(JSON.stringify(value))}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  } catch { /* localStorage remains the primary store. */ }
+  storage.set(SAVED_KEY, value);
+}
+const initialSaved = readSavedIds();
 const normalizeMemos = value => value && typeof value === 'object' && !Array.isArray(value)
   ? Object.fromEntries(Object.entries(value).filter(([, memo]) => typeof memo === 'string').map(([id, memo]) => [id, memo.slice(0, 200)]))
   : {};
@@ -58,10 +81,13 @@ const normalizePlanStatuses = value => value && typeof value === 'object' && !Ar
   ? Object.fromEntries(Object.entries(value).filter(([, status]) => ['planned', 'submitted', 'accepted', 'rejected'].includes(status)))
   : {};
 const initialPlanStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {}));
+const initialRequirements = storage.get(REQUIREMENTS_KEY, []);
 const state = {
   conferences: [], sync: {}, category: 'all', nav: 'all', search: '', year: 'all', status: 'all',
   timezone: storage.get('papertrail-timezone', 'Asia/Seoul'), saved: new Set(Array.isArray(initialSaved) ? initialSaved.filter(x => typeof x === 'string') : []),
-  memos: initialMemos, planStatuses: initialPlanStatuses, reverse: false, loaded: false,
+  memos: initialMemos, planStatuses: initialPlanStatuses,
+  requirementsDone: new Set(Array.isArray(initialRequirements) ? initialRequirements.filter(id => requirementIds.has(id)) : []),
+  reverse: false, loaded: false,
 };
 if (!(state.timezone in zoneNames)) state.timezone = 'Asia/Seoul';
 $('#timezone').value = state.timezone;
@@ -343,7 +369,7 @@ function showSources() {
 function toggleSaved(id) {
   const wasSaved = state.saved.has(id);
   if (wasSaved) state.saved.delete(id); else state.saved.add(id);
-  storage.set('papertrail-saved', [...state.saved]);
+  persistSavedIds(state.saved);
   renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows();
   if ($('#detail-dialog').open && $('#dialog-content [data-save]')) { showDetail(id); $('#dialog-content [data-save]')?.focus(); }
   showToast(wasSaved ? '저장한 학회에서 제외했어요.' : '학회를 저장했어요. 이 브라우저에서 다시 확인할 수 있어요.');
@@ -361,7 +387,7 @@ async function fetchData() {
       for (const previousId of conference.previousIds || []) {
         if (state.saved.delete(previousId)) {
           state.saved.add(conference.id);
-          storage.set('papertrail-saved', [...state.saved]);
+          persistSavedIds(state.saved);
         }
       }
     }
@@ -394,7 +420,25 @@ async function requestRefresh() {
   finally { if (state.sync.status !== 'syncing') { button.disabled = false; button.classList.remove('spinning'); } }
 }
 function resetFilters() { state.search = ''; state.category = 'all'; state.year = 'all'; state.status = 'all'; $('#search').value = ''; $('#year-filter').value = 'all'; $('#status-filter').value = 'all'; renderRows(); }
+function renderRequirementChecks() {
+  document.querySelectorAll('[data-requirement-row]').forEach(row => {
+    const done = state.requirementsDone.has(row.dataset.requirementRow);
+    row.classList.toggle('completed', done);
+    const button = row.querySelector('[data-requirement]');
+    if (button) button.setAttribute('aria-pressed', String(done));
+  });
+}
 document.addEventListener('click', event => {
+  const requirement = event.target.closest('[data-requirement]');
+  if (requirement) {
+    const id = requirement.dataset.requirement;
+    if (requirementIds.has(id)) {
+      if (state.requirementsDone.has(id)) state.requirementsDone.delete(id); else state.requirementsDone.add(id);
+      storage.set(REQUIREMENTS_KEY, [...state.requirementsDone]);
+      renderRequirementChecks();
+    }
+    return;
+  }
   const detail = event.target.closest('[data-detail]'); if (detail) { showDetail(detail.dataset.detail); return; }
   const save = event.target.closest('[data-save]'); if (save) { toggleSaved(save.dataset.save); return; }
   const category = event.target.closest('[data-category]'); if (category) { state.category = category.dataset.category; renderRows(); return; }
@@ -444,11 +488,17 @@ $('#detail-dialog').addEventListener('click', event => { if (event.target === $(
 document.addEventListener('keydown', event => { if (event.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && !$('#detail-dialog').open) { event.preventDefault(); $('#search').focus(); } });
 window.addEventListener('storage', event => {
   if (event.key === THEME_KEY) applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
-  if (event.key === 'papertrail-saved') { const saved = storage.get('papertrail-saved', []); state.saved = new Set(Array.isArray(saved) ? saved : []); renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); }
+  if (event.key === SAVED_KEY) { state.saved = new Set(readSavedIds()); renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); }
   if (event.key === 'papertrail-memos') { state.memos = normalizeMemos(storage.get('papertrail-memos', {})); renderRows(); }
   if (event.key === 'papertrail-plan-status') { state.planStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {})); renderSubmissionPlan(); }
+  if (event.key === REQUIREMENTS_KEY) {
+    const value = storage.get(REQUIREMENTS_KEY, []);
+    state.requirementsDone = new Set(Array.isArray(value) ? value.filter(id => requirementIds.has(id)) : []);
+    renderRequirementChecks();
+  }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchData(); });
 renderStats();
+renderRequirementChecks();
 fetchData();
 setInterval(() => { if (!document.hidden) fetchData(); }, 60000);

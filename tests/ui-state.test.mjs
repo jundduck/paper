@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('degree roadmap targets three-semester graduation and leaves the visiting term blank', async () => {
+  const html = await read('../public/index.html');
+  assert.match(html, /3학기 조기졸업 로드맵/);
+  assert.match(html, /2027\.03 → 2028\.08/);
+  assert.match(html, /미국 방문연구원 · Research Lab/);
+  assert.match(html, /class="semester-placeholder"/);
+  assert.doesNotMatch(html, /degree-summary-grid|MAJOR CREDITS|논문·졸업 마무리/);
+});
+
+test('saved conferences have redundant refresh-safe persistence and requirements are interactive', async () => {
+  const [html, app, css] = await Promise.all([
+    read('../public/index.html'),
+    read('../public/app.js'),
+    read('../public/theme-dark.css'),
+  ]);
+  assert.match(app, /SAVED_COOKIE = 'paper_schedule_saved_v1'/);
+  assert.match(app, /Max-Age=31536000/);
+  assert.match(app, /persistSavedIds\(state\.saved\)/);
+  assert.equal((html.match(/data-requirement-row=/g) || []).length, 6);
+  assert.match(app, /REQUIREMENTS_KEY = 'papertrail-degree-requirements'/);
+  assert.match(css, /text-decoration-line:line-through/);
+});
