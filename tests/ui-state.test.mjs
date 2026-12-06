@@ -6,11 +6,13 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('degree roadmap targets three-semester graduation and leaves the visiting term blank', async () => {
   const html = await read('../public/index.html');
-  assert.match(html, /3학기 조기졸업 로드맵/);
+  assert.match(html, /Three-Semester Early Graduation Roadmap/);
+  assert.match(html, /Yonsei University · M\.S\. in Computer Science/);
   assert.match(html, /2027\.03 → 2028\.08/);
   assert.match(html, /미국 방문연구원 · Research Lab/);
   assert.match(html, /class="semester-placeholder"/);
-  assert.doesNotMatch(html, /degree-summary-grid|MAJOR CREDITS|논문·졸업 마무리/);
+  assert.doesNotMatch(html, /degree-summary-grid|MAJOR CREDITS|논문·졸업 마무리|id="submission-plan"|id="deadline-flow"/);
+  assert.equal((html.match(/class="semester-targets"/g) || []).length, 3);
 });
 
 test('saved conferences have redundant refresh-safe persistence and requirements are interactive', async () => {

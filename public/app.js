@@ -76,15 +76,11 @@ const normalizeMemos = value => value && typeof value === 'object' && !Array.isA
   ? Object.fromEntries(Object.entries(value).filter(([, memo]) => typeof memo === 'string').map(([id, memo]) => [id, memo.slice(0, 200)]))
   : {};
 const initialMemos = normalizeMemos(storage.get('papertrail-memos', {}));
-const normalizePlanStatuses = value => value && typeof value === 'object' && !Array.isArray(value)
-  ? Object.fromEntries(Object.entries(value).filter(([, status]) => ['planned', 'submitted', 'accepted', 'rejected'].includes(status)))
-  : {};
-const initialPlanStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {}));
 const initialRequirements = storage.get(REQUIREMENTS_KEY, []);
 const state = {
   conferences: [], sync: {}, category: 'all', nav: 'all', search: '', year: 'all', status: 'all',
   timezone: storage.get('papertrail-timezone', 'Asia/Seoul'), saved: new Set(Array.isArray(initialSaved) ? initialSaved.filter(x => typeof x === 'string') : []),
-  memos: initialMemos, planStatuses: initialPlanStatuses,
+  memos: initialMemos,
   requirementsDone: new Set(Array.isArray(initialRequirements) ? initialRequirements.filter(id => requirementIds.has(id)) : []),
   reverse: false, loaded: false,
 };
@@ -100,7 +96,6 @@ function openDialog() {
   const active = document.activeElement;
   dialogReturnFocus = active?.dataset?.detail
     ? `${active.classList.contains('venue-details') ? '.venue-details' : ''}[data-detail="${CSS.escape(active.dataset.detail)}"]`
-    : active?.dataset?.planVenue ? `[data-plan-venue="${CSS.escape(active.dataset.planVenue)}"]`
     : active?.id ? `#${CSS.escape(active.id)}` : null;
   $('#detail-dialog').showModal();
 }
@@ -221,133 +216,18 @@ function acceptanceMarkup(c, detailed = false) {
   if (!history.length) return `<span class="acceptance-unknown">미확인</span>${detailed ? `<small>${escapeHtml(c.acceptanceNotes || '공개 통계 미확인')}</small>` : '<div class="acceptance-meta">공개 통계 미확인</div>'}`;
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
-function savedPlanEntries() {
-  const rank = { upcoming: 0, pending: 0, closed: 1, rolling: 2 };
-  return state.conferences.filter(c => state.saved.has(c.id)).sort((a, b) => {
-    const group = rank[statusOf(a)] - rank[statusOf(b)];
-    if (group) return group;
-    const dayA = sortDay(a);
-    const dayB = sortDay(b);
-    if (dayA !== dayB) return !dayA ? 1 : !dayB ? -1 : dayA < dayB ? -1 : 1;
-    if (Boolean(a.deadline) !== Boolean(b.deadline)) return a.deadline ? -1 : 1;
-    return a.acronym.localeCompare(b.acronym);
-  });
-}
-function renderDeadlineFlow() {
-  const conferences = savedPlanEntries().filter(c => statusOf(c) !== 'rolling');
-  if (!conferences.length) {
-    $('#deadline-flow').innerHTML = '<div class="flow-loading plan-flow-empty"><strong>저장한 학회가 아직 없습니다.</strong><span>전체 일정에서 북마크를 누르면 이곳에 투고 흐름이 만들어집니다.</span><button class="button secondary" data-plan-browse>학회 저장하러 가기</button></div>';
-    return;
+function renderSemesterTargets() {
+  const byId = new Map(state.conferences.map(venue => [venue.id, venue]));
+  for (const row of document.querySelectorAll('[data-term-target]')) {
+    const venue = byId.get(row.dataset.termTarget);
+    if (!venue) continue;
+    const previousDate = venue.previousDeadline?.date;
+    const previousMonth = dateOnly(previousDate) ? Number(previousDate.slice(5, 7)) : 0;
+    const timing = venue.type === 'journal' ? '상시 투고'
+      : venue.deadline ? dateText(venue.deadline)
+      : previousMonth ? `미발표 · 직전 ${previousMonth}월` : '마감 미발표';
+    row.querySelector('small').textContent = [row.dataset.targetNote, timing].filter(Boolean).join(' · ');
   }
-  $('#deadline-flow').innerHTML = conferences.map(c => {
-    const status = statusOf(c);
-    const confirmed = Boolean(c.deadline);
-    const shown = confirmed ? milestoneDate(c.deadline) : null;
-    const previous = c.previousDeadline;
-    const supporting = confirmed
-      ? shown.time
-      : previous?.date ? `직전 ${previous.edition} 회차 · ${previous.date.replaceAll('-', '.')}` : '공식 일정 발표 대기';
-    const venuePeriod = c.startDate ? periodText(c) : '개최일 확인 대기';
-    return `<div class="flow-step" role="listitem" data-flow-id="${escapeHtml(c.id)}" data-flow-status="${confirmed ? status : 'pending'}" data-flow-sort="${escapeHtml(sortDay(c))}">
-      <a class="flow-card" href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${c.year || ''} 공식 홈페이지 열기">
-        <span class="flow-card-top"><span><i class="dot ${escapeHtml(c.category)}"></i>${escapeHtml(c.acronym)} <small>${c.year || ''}</small></span>${confirmed ? `<em>${status === 'closed' ? '마감됨' : '공식'}</em>` : ''}</span>
-        <strong>${confirmed ? escapeHtml(shown.date) : '확인 대기'}</strong>
-        <span class="flow-supporting">${escapeHtml(supporting)}</span>
-        <span class="flow-period">${escapeHtml(venuePeriod)}</span>
-      </a>
-    </div>`;
-  }).join('');
-}
-function notificationSortDay(c) {
-  if (c.notificationDate) return dateKey(c.notificationDate);
-  if (c.notification?.edition === c.year && dateOnly(c.notification.date)) return c.notification.date;
-  return '';
-}
-function nextSubmissionTarget(c) {
-  const decision = notificationSortDay(c);
-  const earliest = [decision, sortDay(c)].sort().at(-1);
-  const alternatives = state.conferences.filter(candidate => candidate.id !== c.id);
-  const dated = decision ? alternatives.filter(candidate => candidate.deadline
-    && statusOf(candidate) === 'upcoming' && sortDay(candidate) > earliest)
-    .sort((a, b) => sortDay(a).localeCompare(sortDay(b))) : [];
-  const rolling = alternatives.filter(candidate => candidate.type === 'journal' && candidate.category === c.category);
-  return dated.find(candidate => state.saved.has(candidate.id) && candidate.category === c.category)
-    || dated.find(candidate => candidate.category === c.category)
-    || rolling.find(candidate => state.saved.has(candidate.id))
-    || rolling[0]
-    || dated.find(candidate => state.saved.has(candidate.id))
-    || dated[0];
-}
-function planDeadlineText(c) {
-  if (c.type === 'journal') return '상시 투고';
-  if (!c.deadline) return '공식 마감 확인 대기';
-  const shown = milestoneDate(c.deadline);
-  return `${shown.date}${shown.time ? ` · ${shown.time}` : ''}`;
-}
-function planNotificationText(c) {
-  if (c.type === 'journal') return c.notificationPolicy?.label || '심사 후 개별 안내';
-  if (c.notificationDate) return milestoneDate(c.notificationDate).date;
-  if (c.notification?.date) return `${c.notification.edition === c.year ? '' : `직전 ${c.notification.edition} · `}${c.notification.date.replaceAll('-', '.')}`;
-  return '결과 일정 확인 대기';
-}
-const planStatusLabels = { planned: '계획', submitted: '투고 완료', accepted: 'Accept', rejected: 'Reject' };
-
-function mapPlacement(index) {
-  return [2, 3, 4].map(columns => {
-    const row = Math.floor(index / columns);
-    const offset = index % columns;
-    const reverse = row % 2 === 1;
-    const column = reverse ? columns - offset : offset + 1;
-    const down = offset === columns - 1;
-    const x = down ? 0 : reverse ? -1 : 1;
-    const angle = down ? 90 : reverse ? 180 : 0;
-    return `--row-${columns}:${row + 1};--col-${columns}:${column};--x-${columns}:${x};--y-${columns}:${Number(down)};--angle-${columns}:${angle}deg`;
-  }).join(';');
-}
-
-let renderedPlanMarkup;
-function renderSubmissionPlan() {
-  const saved = savedPlanEntries();
-  const markup = saved.length ? saved.map((c, index) => {
-    const status = state.planStatuses[c.id] || 'planned';
-    const deadline = c.type === 'journal' ? '상시 투고' : c.deadline ? dateText(c.deadline) : '마감 확인 대기';
-    const connector = index + 1 < saved.length ? '<span class="map-arrow" aria-hidden="true"></span>' : '';
-    return `<div class="submission-map-node" role="listitem" style="${mapPlacement(index)};--step:${index}">
-      <button class="submission-map-card" type="button" data-plan-venue="${escapeHtml(c.id)}" data-status="${status}" data-deadline-status="${statusOf(c)}" aria-haspopup="dialog">
-        <span class="map-venue"><strong>${escapeHtml(c.acronym)}</strong><small>${c.year || '저널'}</small></span>
-        <span class="map-deadline">${escapeHtml(deadline)}</span>
-        ${status !== 'planned' ? `<span class="map-status">${planStatusLabels[status]}</span>` : ''}
-      </button>${connector}
-    </div>`;
-  }).join('') : `<div class="plan-empty" role="listitem"><span>${icon('bookmark')}</span><strong>투고 계획에 넣을 학회를 저장해 주세요.</strong><button class="button secondary" data-plan-browse>전체 일정 보기</button></div>`;
-  if (markup !== renderedPlanMarkup) {
-    $('#submission-plan').innerHTML = markup;
-    renderedPlanMarkup = markup;
-  }
-}
-
-function showPlanDetail(id) {
-  const c = state.conferences.find(item => item.id === id);
-  if (!c) return;
-  const next = nextSubmissionTarget(c);
-  const status = state.planStatuses[id] || 'planned';
-  const options = Object.entries(planStatusLabels).map(([value, label]) =>
-    `<option value="${value}"${value === status ? ' selected' : ''}>${label}</option>`).join('');
-  const accept = c.type === 'journal' ? '최종 원고 교정 · 출판 절차' : 'Camera-ready · 발표 준비';
-  const reject = next
-    ? `<a href="${safeUrl(next.website || next.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(next.acronym)} ${next.year || ''}</a><small>${escapeHtml(planDeadlineText(next))}</small>`
-    : '결과 확정 후 다음 투고처 검토';
-  $('#dialog-content').innerHTML = `<h2 class="dialog-title" id="dialog-title">${escapeHtml(c.acronym)} ${c.year || ''}</h2>
-    <p class="dialog-subtitle">${escapeHtml(c.name)}</p>
-    <dl class="detail-grid plan-detail" data-status="${status}">
-      <dt>제출</dt><dd>${escapeHtml(planDeadlineText(c))}</dd>
-      <dt>결과</dt><dd>${escapeHtml(planNotificationText(c))}</dd>
-      <dt class="plan-accept">Accept</dt><dd class="plan-accept">${escapeHtml(accept)}</dd>
-      <dt class="plan-reject">Reject</dt><dd class="plan-reject">${reject}</dd>
-      <dt><label for="plan-detail-status">진행 상태</label></dt><dd><select id="plan-detail-status" data-plan-status="${escapeHtml(id)}">${options}</select></dd>
-    </dl>
-    <div class="dialog-actions"><a class="button secondary" href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></div>`;
-  openDialog();
 }
 function renderViews() {
   const planning = state.nav === 'plan';
@@ -386,7 +266,7 @@ function renderSync() {
   $('#sync-summary').title = `${s.message || ''}\n다음 갱신: ${s.nextSyncAt ? dateText(s.nextSyncAt, true) : STATIC_MODE ? '30분 간격 예약 실행 · 지연 가능' : '서버 시작 후 예약'}`;
   if (busy && !refreshTimer) refreshTimer = setTimeout(() => { refreshTimer = null; fetchData(); }, 2500);
 }
-function renderAll() { renderStats(); renderViews(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); renderSync(); }
+function renderAll() { renderStats(); renderViews(); renderSemesterTargets(); renderRows(); renderSync(); }
 
 function showDetail(id) {
   const c = state.conferences.find(c => c.id === id);
@@ -415,7 +295,7 @@ function toggleSaved(id) {
   const wasSaved = state.saved.has(id);
   if (wasSaved) state.saved.delete(id); else state.saved.add(id);
   persistSavedIds(state.saved);
-  renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows();
+  renderStats(); renderRows();
   if ($('#detail-dialog').open && $('#dialog-content [data-save]')) { showDetail(id); $('#dialog-content [data-save]')?.focus(); }
   showToast(wasSaved ? '저장한 학회에서 제외했어요.' : '학회를 저장했어요. 이 브라우저에서 다시 확인할 수 있어요.');
 }
@@ -485,12 +365,10 @@ document.addEventListener('click', event => {
     return;
   }
   const detail = event.target.closest('[data-detail]'); if (detail) { showDetail(detail.dataset.detail); return; }
-  const planVenue = event.target.closest('[data-plan-venue]'); if (planVenue) { showPlanDetail(planVenue.dataset.planVenue); return; }
   const save = event.target.closest('[data-save]'); if (save) { toggleSaved(save.dataset.save); return; }
   const category = event.target.closest('[data-category]'); if (category) { state.category = category.dataset.category; renderRows(); return; }
   const area = event.target.closest('button[data-area]'); if (area) { state.category = area.dataset.area; state.nav = 'all'; renderRows(); return; }
   const nav = event.target.closest('[data-nav]'); if (nav) { state.nav = nav.dataset.nav; resetFilters(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  const browse = event.target.closest('[data-plan-browse]'); if (browse) { state.nav = 'all'; resetFilters(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 });
 $('#search').addEventListener('input', event => { state.search = event.target.value.trim(); renderRows(); });
 document.addEventListener('input', event => {
@@ -502,14 +380,6 @@ document.addEventListener('input', event => {
 });
 $('#year-filter').addEventListener('change', event => { state.year = event.target.value; renderRows(); });
 $('#status-filter').addEventListener('change', event => { state.status = event.target.value; renderRows(); });
-document.addEventListener('change', event => {
-  const planStatus = event.target.closest('[data-plan-status]');
-  if (!planStatus) return;
-  state.planStatuses[planStatus.dataset.planStatus] = planStatus.value;
-  storage.set('papertrail-plan-status', state.planStatuses);
-  planStatus.closest('.plan-detail').dataset.status = planStatus.value;
-  renderSubmissionPlan();
-});
 $('#timezone').addEventListener('change', event => { state.timezone = event.target.value; storage.set('papertrail-timezone', state.timezone); renderAll(); });
 $('#sort-deadline').addEventListener('click', () => { state.reverse = !state.reverse; $('#sort-deadline').closest('th').setAttribute('aria-sort', state.reverse ? 'descending' : 'ascending'); renderRows(); });
 $('#reset-filters').addEventListener('click', resetFilters);
@@ -535,9 +405,8 @@ $('#detail-dialog').addEventListener('click', event => { if (event.target === $(
 document.addEventListener('keydown', event => { if (event.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && !$('#detail-dialog').open) { event.preventDefault(); $('#search').focus(); } });
 window.addEventListener('storage', event => {
   if (event.key === THEME_KEY) applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
-  if (event.key === SAVED_KEY) { state.saved = new Set(readSavedIds()); renderStats(); renderDeadlineFlow(); renderSubmissionPlan(); renderRows(); }
+  if (event.key === SAVED_KEY) { state.saved = new Set(readSavedIds()); renderStats(); renderRows(); }
   if (event.key === 'papertrail-memos') { state.memos = normalizeMemos(storage.get('papertrail-memos', {})); renderRows(); }
-  if (event.key === 'papertrail-plan-status') { state.planStatuses = normalizePlanStatuses(storage.get('papertrail-plan-status', {})); renderSubmissionPlan(); }
   if (event.key === REQUIREMENTS_KEY) {
     const value = storage.get(REQUIREMENTS_KEY, []);
     state.requirementsDone = new Set(Array.isArray(value) ? value.filter(id => requirementIds.has(id)) : []);

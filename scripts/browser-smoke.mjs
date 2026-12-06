@@ -104,14 +104,9 @@ try {
   await evaluate(`localStorage.setItem('papertrail-saved', ${JSON.stringify(JSON.stringify(planTargets.map(c => c.id)))})`);
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');
   check('Research Plan is a dedicated sidebar view', await evaluate("!document.querySelector('#plan-view').hidden && document.querySelector('#schedule-view').hidden && document.querySelectorAll('.semester-card').length === 4"));
-  check('Saved venues form one connected map', await evaluate(`document.querySelector('#deadline-flow').getClientRects().length === 0 && document.querySelectorAll('#submission-plan [data-plan-venue]').length === ${planTargets.length} && document.querySelectorAll('.map-arrow').length === ${planTargets.length - 1}`));
-  await click(`[data-plan-venue="${planTargets[0].id}"]`);
-  check('Venue details expose both outcomes', await evaluate("document.querySelector('#detail-dialog').open && !!document.querySelector('.plan-detail .plan-accept') && !!document.querySelector('.plan-detail .plan-reject')"));
-  await select(`[data-plan-status="${planTargets[0].id}"]`, 'accepted');
-  check('Submission outcome persists', await evaluate(`JSON.parse(localStorage.getItem('papertrail-plan-status'))['${planTargets[0].id}'] === 'accepted'`));
-  await click('#close-dialog');
-  check('Outcome is reflected on the venue block', await evaluate(`document.querySelector('[data-plan-venue="${planTargets[0].id}"]').dataset.status === 'accepted'`));
-  await evaluate("localStorage.setItem('papertrail-saved', '[]'); localStorage.removeItem('papertrail-plan-status')");
+  check('The degree roadmap is the only plan section and has three sets of targets', await evaluate("!document.querySelector('#submission-plan, #deadline-flow') && document.querySelectorAll('.semester-targets').length === 3 && document.querySelector('#degree-plan-title').textContent === 'Three-Semester Early Graduation Roadmap'"));
+  check('Semester targets use confirmed dates and identify pending deadlines', await evaluate("document.querySelector('[data-term-target=icml-2027] small').textContent.includes('입학 전 · 2027.01.23') && document.querySelector('[data-term-target=neurips-2027] small').textContent.includes('미발표') && !document.querySelector('.visiting-semester .semester-targets')"));
+  await evaluate("localStorage.setItem('papertrail-saved', '[]')");
   await cdp('Page.reload'); await loaded();
   check('Intro subtitle and top breadcrumb removed', await evaluate("document.querySelector('.intro p') === null && document.querySelector('.breadcrumb') === null"));
   check('Refresh button uses English label', await evaluate("document.querySelector('#refresh').textContent.trim() === 'Refresh'"));
@@ -130,7 +125,7 @@ try {
   await evaluate("localStorage.setItem('papertrail-saved', JSON.stringify(['iclr-2027']))");
   await cdp('Page.reload'); await loaded();
   check('Bookmark migrates to new edition', await evaluate("JSON.parse(localStorage.getItem('papertrail-saved')).includes('iclr-2028') && !JSON.parse(localStorage.getItem('papertrail-saved')).includes('iclr-2027')"));
-  await evaluate("localStorage.setItem('papertrail-saved', '[]')");
+  await click('[data-save="iclr-2028"]');
   await cdp('Page.reload'); await loaded();
   await screenshot('desktop.png');
 

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./notification.css">
   <link rel="stylesheet" href="./theme-dark.css">
   <link rel="stylesheet" href="./theme-light.css">
-  <link rel="stylesheet" href="./research-flow.css">
+  <link rel="stylesheet" href="./degree-targets.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -43,47 +43,57 @@
           <div>
             <span class="plan-kicker">PERSONAL RESEARCH PLAN</span>
             <h1 id="plan-title">Research &amp; Degree Plan</h1>
-            <p>저장한 학회의 투고 결과에 따른 다음 선택과 연세대 컴퓨터과학과 석사 3학기 조기졸업 계획을 함께 관리합니다.</p>
           </div>
           <div class="plan-start-card"><span>EARLY GRADUATION TARGET</span><strong>2027.03 → 2028.08</strong><small>3 semesters · thesis track</small></div>
         </div>
 
-        <section class="deadline-flow-section plan-block" aria-labelledby="deadline-flow-title" hidden>
-          <div class="flow-heading">
-            <div><span class="flow-eyebrow">SAVED DEADLINE FLOW</span><h2 id="deadline-flow-title">저장한 학회 일정 흐름</h2></div>
-            <div class="flow-legend" aria-label="일정 상태"><span><i class="flow-dot confirmed"></i>공식 마감</span><span><i class="flow-dot pending"></i>확인 대기</span></div>
-          </div>
-          <div class="flow-scroller" tabindex="0" aria-label="저장한 학회의 마감 일정을 가로로 스크롤">
-            <div id="deadline-flow" class="deadline-flow" role="list"><div class="flow-loading">저장한 학회 일정을 불러오고 있어요.</div></div>
-          </div>
-          <p class="flow-help">왼쪽부터 마감순 · 확인 대기 항목은 직전 회차를 기준으로 배치</p>
-        </section>
-
-        <section class="plan-block submission-strategy" aria-labelledby="submission-plan-title">
-          <div class="plan-section-heading"><div><h2 id="submission-plan-title">투고 계획</h2></div><p>블록을 눌러 일정과 Accept / Reject 경로 확인</p></div>
-          <div class="submission-map">
-            <div id="submission-plan" class="submission-map-grid" role="list"><div class="plan-empty" role="listitem">저장한 학회를 불러오고 있어요.</div></div>
-          </div>
-        </section>
-
         <section class="plan-block degree-plan" aria-labelledby="degree-plan-title">
-          <div class="plan-section-heading"><div><span class="plan-kicker">YONSEI CS · MASTER'S</span><h2 id="degree-plan-title">3학기 조기졸업 로드맵</h2></div><p>계획 기준: 대학원 27학점 · 보충과목 9학점 · 2028년 8월 조기졸업 목표</p></div>
+          <div class="plan-section-heading"><div><span class="plan-kicker">Yonsei University · M.S. in Computer Science</span><h2 id="degree-plan-title">Three-Semester Early Graduation Roadmap</h2></div><p>27 graduate credits · 9 prerequisite credits · August 2028 graduation target</p></div>
 
           <div class="semester-roadmap">
             <article class="semester-card">
-              <header><span>SEMESTER 01</span><strong>2027-1</strong><small>기초·연구 방향 확정</small></header>
+              <header><span>SEMESTER 01</span><strong>2027-1</strong></header>
+              <section class="semester-targets" aria-labelledby="term-01-targets">
+                <h3 id="term-01-targets">Target Venues</h3>
+                <ul>
+                  <li data-term-target="icml-2027" data-target-note="입학 전"><span>ICML 2027</span><small>입학 전</small></li>
+                  <li data-term-target="iros-2027"><span>IROS 2027</span><small>일정 확인 중</small></li>
+                  <li data-term-target="neurips-2027"><span>NeurIPS 2027</span><small>마감 미발표</small></li>
+                  <li data-term-target="corl-2027"><span>CoRL 2027</span><small>마감 미발표</small></li>
+                  <li data-term-target="aaai-2028"><span>AAAI 2028</span><small>마감 미발표</small></li>
+                  <li data-term-target="icra-2028"><span>ICRA 2028</span><small>일정 확인 중</small></li>
+                </ul>
+              </section>
               <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b></div>
               <ul><li>로봇러닝</li><li>기계학습및패턴인식</li><li>강화학습의이론적기초</li></ul>
               <footer>보충 · 자료구조</footer>
             </article>
             <article class="semester-card">
-              <header><span>SEMESTER 02</span><strong>2027-2</strong><small>논문 투고·박사 지원 준비</small></header>
+              <header><span>SEMESTER 02</span><strong>2027-2</strong></header>
+              <section class="semester-targets" aria-labelledby="term-02-targets">
+                <h3 id="term-02-targets">Target Venues</h3>
+                <ul>
+                  <li data-term-target="iclr-2028"><span>ICLR 2028</span><small>마감 미발표</small></li>
+                  <li data-term-target="ra-l"><span>RA-L</span><small>상시 투고</small></li>
+                  <li data-term-target="tro"><span>T-RO</span><small>상시 투고</small></li>
+                </ul>
+              </section>
               <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b></div>
               <ul><li>학습기반3차원복원개론</li><li>인간-로봇상호작용및보조로보틱스</li><li>뉴럴3D비전 (EE)</li></ul>
               <footer>보충 · 운영체제 <em>9월 미국 박사 지원</em></footer>
             </article>
             <article class="semester-card">
-              <header><span>SEMESTER 03</span><strong>2028-1</strong><small>전공학점 완료·논문 구체화</small></header>
+              <header><span>SEMESTER 03</span><strong>2028-1</strong></header>
+              <section class="semester-targets" aria-labelledby="term-03-targets">
+                <h3 id="term-03-targets">Target Venues</h3>
+                <ul>
+                  <li><span>IROS 2028</span><small>차기 후보</small></li>
+                  <li><span>NeurIPS 2028</span><small>차기 후보</small></li>
+                  <li><span>CoRL 2028</span><small>차기 후보</small></li>
+                  <li data-term-target="science-robotics"><span>Science Robotics</span><small>상시 투고</small></li>
+                  <li data-term-target="tpami"><span>TPAMI</span><small>상시 투고</small></li>
+                </ul>
+              </section>
               <div class="semester-credit"><b>대학원 9</b><span>+</span><b>보충 3</b><span>+</span><b>연구지도1</b></div>
               <ul><li>휴먼로보틱스 (ME)</li><li>컴퓨터비전 (EE)</li><li>컴퓨터그래픽스및응용 (EE)</li></ul>
               <footer>보충 · 컴퓨터아키텍처 <em>4월 김재철 AI 박사 지원</em></footer>

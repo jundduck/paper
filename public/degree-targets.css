@@ -1,0 +1,48 @@
+.semester-card {
+  --target-accent: #92d5ff;
+  --target-surface: #101a21;
+  --target-line: #2c4253;
+  --target-meta: #a4b0bc;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+}
+
+html[data-theme="light"] .semester-card {
+  --target-accent: #17638b;
+  --target-surface: #eef6fc;
+  --target-line: #d6e5ef;
+  --target-meta: #4a596a;
+}
+
+.semester-targets {
+  margin-top: 13px;
+  padding: 10px;
+  border: 1px solid var(--target-line);
+  border-radius: 8px;
+  background: var(--target-surface);
+}
+
+.semester-targets h3 {
+  margin: 0 0 7px;
+  color: var(--target-accent);
+  font-size: 13px;
+}
+
+.semester-targets ul { gap: 0; }
+.semester-targets li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--target-line);
+}
+.semester-targets li:last-child { border-bottom: 0; }
+.semester-targets li::before { content: none; }
+.semester-targets li > span { font-weight: 650; }
+.semester-targets small {
+  color: var(--target-meta);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
