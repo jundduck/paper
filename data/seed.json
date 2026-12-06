@@ -63,7 +63,7 @@
         "date": "2027-05-03",
         "sourceUrl": "https://icml.cc/Conferences/2027/Dates",
         "sourceName": "ICML 2027 공식 Dates · Author Notification (Final Decisions)",
-        "checkedAt": "2026-11-28"
+        "checkedAt": "2026-12-07"
       },
       "acronym": "ICML",
       "name": "International Conference on Machine Learning",
@@ -82,8 +82,8 @@
       "endDate": "2027-08-06",
       "location": "브라질 리우데자네이루 · Riocentro",
       "status": "announced",
-      "verifiedAt": "2026-12-01T15:38:46.987Z",
-      "notes": "2026-12-02 공식 CFP와 Dates를 재확인했습니다. 초록 마감은 2027-01-14 23:59 AoE, 최종 논문 마감은 2027-01-22 23:59 AoE입니다. 최종 결과는 5월 3일이며, 개최는 7월 31일~8월 6일 Riocentro입니다(본 학회 8월 2~4일).",
+      "verifiedAt": "2026-12-06T16:36:35.711Z",
+      "notes": "2026-12-07 공식 CFP와 Dates를 재확인했습니다. 초록 마감은 2027-01-14 23:59 AoE, 본문 마감은 2027-01-22 23:59 AoE입니다. 1단계 탈락 통보는 2월 23일, 최종 결과는 5월 3일이며 두 통보의 시각은 미발표입니다. 개최는 7월 31일~8월 6일 Riocentro입니다(본회의 8월 2~4일).",
       "previousDeadline": {
         "edition": 2026,
         "date": "2026-01-28",
@@ -108,7 +108,7 @@
         }
       ],
       "acceptanceNotes": "과거 공개 통계이며 현재 회차의 예상 채택률이 아닙니다. 마감 일정 자동 갱신과 별도로 확인한 자료입니다.",
-      "manualReviewAt": "2026-12-01T15:38:46.987Z"
+      "manualReviewAt": "2026-12-06T16:36:35.711Z"
     },
     {
       "id": "iccv-2027",
@@ -126,6 +126,7 @@
       "year": 2027,
       "website": "https://iccv.thecvf.com/",
       "sourceUrl": "https://www.thecvf.com/?p=137",
+      "monitorUrl": "https://iccv.thecvf.com/Conferences/2027/Dates",
       "sourceName": "CVF 공식 개최 안내",
       "deadline": null,
       "abstractDeadline": null,
@@ -134,10 +135,10 @@
       "deadlinePrecision": null,
       "startDate": "2027-10-02",
       "endDate": "2027-10-08",
-      "location": "홍콩",
+      "location": "홍콩 · 홍콩 컨벤션·전시센터",
       "status": "pending",
-      "verifiedAt": "2026-10-06T13:13:36.750Z",
-      "notes": "CVF가 개최 기간을 발표했습니다. 2027년 논문 제출 마감은 아직 확인되지 않았습니다.",
+      "verifiedAt": "2026-12-06T16:36:35.711Z",
+      "notes": "2026-12-07 CVF와 ICCV 공식 일정을 재확인했습니다. 전체 개최 안내는 10월 2~8일이고, 세부 일정은 워크숍·튜토리얼 10월 3~4일, 본회의 10월 5~7일입니다. 공식 Dates에 워크숍 제안서와 데모 일정이 공개됐으며, 메인 트랙 논문 마감과 결과 발표는 미발표입니다.",
       "previousDeadline": {
         "edition": 2025,
         "date": "2025-03-07",
@@ -162,7 +163,7 @@
         }
       ],
       "acceptanceNotes": "과거 공개 통계이며 현재 회차의 예상 채택률이 아닙니다. 마감 일정 자동 갱신과 별도로 확인한 자료입니다.",
-      "manualReviewAt": "2026-10-06T13:13:36.750Z"
+      "manualReviewAt": "2026-12-06T16:36:35.711Z"
     },
     {
       "id": "eccv-2028",
@@ -303,8 +304,8 @@
       "endDate": null,
       "location": null,
       "status": "pending",
-      "verifiedAt": "2026-12-01T15:38:46.987Z",
-      "notes": "2026-12-02 공식 Future Meetings를 재확인했으며 현재 ICLR 2027 개최 지역까지만 안내되어 있습니다. ICLR 2028 제출 마감과 개최 일정은 미발표입니다.",
+      "notes": "2026-12-07 공식 Future Meetings를 재확인했습니다. ICLR 2028의 제출 마감, 결과 발표, 개최일과 장소는 미발표입니다.",
+      "verifiedAt": "2026-12-06T16:36:35.711Z",
       "previousDeadline": {
         "edition": 2027,
         "date": "2026-09-25",
@@ -332,7 +333,7 @@
       "previousIds": [
         "iclr-2027"
       ],
-      "manualReviewAt": "2026-12-01T15:38:46.987Z"
+      "manualReviewAt": "2026-12-06T16:36:35.711Z"
     },
     {
       "id": "corl-2027",
@@ -677,7 +678,7 @@
         "label": "1차 결정 · 투고 후 3개월 이내",
         "sourceUrl": "https://www.ieee-ras.org/publications/ra-l/ra-l-information-for-authors/",
         "sourceName": "IEEE RA-L 공식 Review Procedure",
-        "checkedAt": "2026-11-28"
+        "checkedAt": "2026-12-07"
       },
       "acronym": "RA-L",
       "name": "IEEE Robotics and Automation Letters",
@@ -696,8 +697,8 @@
       "endDate": null,
       "location": null,
       "status": "rolling",
-      "verifiedAt": "2026-11-27T15:00:00.000Z",
-      "notes": "2026-11-28 공식 저자 안내 재확인: 일반 논문은 연중 투고하며 첫 결정은 투고 후 3개월 이내를 목표로 합니다. 학회 발표 연계 신청과 특집호의 별도 마감은 일반 투고 마감과 구분해야 합니다.",
+      "verifiedAt": "2026-12-06T16:36:35.711Z",
+      "notes": "2026-12-07 IEEE RAS 저자 안내를 재확인했습니다. 일반 논문은 상시 투고하며, 공식 심사 절차에 따르면 첫 결정과 리뷰 의견은 투고 후 3개월 이내에 통보됩니다. 학회 발표 연계와 특집호에는 별도 마감이 적용됩니다.",
       "acceptanceHistory": [
         {
           "year": 2024,
@@ -725,7 +726,7 @@
         }
       ],
       "acceptanceNotes": "저널이 공개한 과거 통계이며, 지금 투고하는 논문의 예상 채택률이 아닙니다. 마감 일정 자동 갱신과 별도로 확인한 자료입니다.",
-      "manualReviewAt": "2026-11-27T15:00:00.000Z"
+      "manualReviewAt": "2026-12-06T16:36:35.711Z"
     },
     {
       "id": "tro",
@@ -733,7 +734,7 @@
         "label": "정식 심사 결정 목표 · 약 3개월",
         "sourceUrl": "https://www.ieee-ras.org/publications/t-ro/information-for-associate-editors/",
         "sourceName": "IEEE T-RO 공식 Review Timeline",
-        "checkedAt": "2026-11-28"
+        "checkedAt": "2026-12-07"
       },
       "acronym": "TRO",
       "name": "IEEE Transactions on Robotics",
@@ -752,8 +753,8 @@
       "endDate": null,
       "location": null,
       "status": "rolling",
-      "verifiedAt": "2026-11-27T15:00:00.000Z",
-      "notes": "2026-11-28 저자 안내와 편집위원 심사 일정을 재확인했습니다. 일반 논문은 상시 투고하며, 정식 심사에 들어간 논문은 최초 투고일부터 약 3개월 내 결정을 목표로 합니다(보장된 기한 아님). 특집호·학회 발표 연계 및 수정본 제출 기한은 별도입니다.",
+      "verifiedAt": "2026-12-06T16:36:35.711Z",
+      "notes": "2026-12-07 IEEE RAS 저자 안내와 편집위원 심사 일정을 재확인했습니다. 일반 논문은 상시 투고하며, 정식 심사에 들어간 논문은 최초 투고일부터 3개월 내 결정을 목표로 합니다. 특집호·학회 발표 연계 및 수정본 제출 기한은 별도입니다.",
       "acceptanceHistory": [
         {
           "year": 2026,
@@ -770,7 +771,7 @@
         }
       ],
       "acceptanceNotes": "저널이 공개한 과거 통계이며, 지금 투고하는 논문의 예상 채택률이 아닙니다. 마감 일정 자동 갱신과 별도로 확인한 자료입니다.",
-      "manualReviewAt": "2026-11-27T15:00:00.000Z"
+      "manualReviewAt": "2026-12-06T16:36:35.711Z"
     },
     {
       "id": "science-robotics",
