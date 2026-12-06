@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#050505"/><path d="M32 10v7m-4-7h8M19 26a8 8 0 0 1 8-8h10a8 8 0 0 1 8 8v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8Z" fill="none" stroke="#8bdcff" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="30" r="2.7" fill="#8bdcff"/><circle cx="37" cy="30" r="2.7" fill="#8bdcff"/><path d="M27 37h10M19 31h-5v8m31-8h5v8M25 43v11m14-11v11M20 54h10m4 0h10" fill="none" stroke="#8bdcff" stroke-width="4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- Atlas upper body, drawn on a 16×16 pixel grid. -->
+  <path fill="#111e31" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
+  <path fill="#487bb4" d="M6 1h4v1h1v1h1v4h-1v1h-1v2H6V8H5V7H4V3h1V2h1z"/>
+  <path fill="#fff2cc" d="M6 2h4v1h1v4h-1v1H6V7H5V3h1z"/>
+  <path fill="#172536" d="M7 3h2v1h1v2H9v1H7V6H6V4h1z"/>
+  <path fill="#9ad8ff" d="M7 4h2v1H7z"/>
+  <path fill="#263d57" d="M6 8h4v2h3v1h1v3h-3v1H5v-1H2v-3h1v-1h3z"/>
+  <path fill="#76ace1" d="M3 9h2v1h1v2H5v1H2v-3h1zm8 0h2v1h1v3h-3v-1h-1v-2h1z"/>
+  <path fill="#528bce" d="M6 10h4v1h1v2h-1v2H6v-2H5v-2h1zM2 13h2v2H2zm10 0h2v2h-2z"/>
+  <path fill="#b0d9f7" d="M6 11h4v1H6z"/>
+  <path fill="#335f97" d="M7 13h2v2H7z"/>
+</svg>
