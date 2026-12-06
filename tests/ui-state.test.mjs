@@ -6,7 +6,10 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('degree roadmap targets three-semester graduation and leaves the visiting term blank', async () => {
   const html = await read('../public/index.html');
-  assert.match(html, /Three-Semester Early Graduation Roadmap/);
+  assert.match(html, /id="degree-plan-title">Graduation Roadmap<\/h2>/);
+  for (const course of ['자료구조', '운영체제', '컴퓨터아키텍처']) {
+    assert.ok(html.includes(`<li>(보충과목) ${course}</li>`));
+  }
   assert.match(html, /Yonsei University · M\.S\. in Computer Science/);
   assert.match(html, /2027\.03 → 2028\.08/);
   assert.match(html, /미국 방문연구원 · Research Lab/);
