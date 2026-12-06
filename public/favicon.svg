@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
   <!-- Atlas upper body, drawn on a 16×16 pixel grid. -->
-  <path fill="#111e31" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
+  <path fill="#e3f3ff" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
   <path fill="#487bb4" d="M6 1h4v1h1v1h1v4h-1v1h-1v2H6V8H5V7H4V3h1V2h1z"/>
   <path fill="#fff2cc" d="M6 2h4v1h1v4h-1v1H6V7H5V3h1z"/>
   <path fill="#172536" d="M7 3h2v1h1v2H9v1H7V6H6V4h1z"/>
