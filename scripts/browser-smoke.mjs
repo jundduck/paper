@@ -104,10 +104,13 @@ try {
   await evaluate(`localStorage.setItem('papertrail-saved', ${JSON.stringify(JSON.stringify(planTargets.map(c => c.id)))})`);
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');
   check('Research Plan is a dedicated sidebar view', await evaluate("!document.querySelector('#plan-view').hidden && document.querySelector('#schedule-view').hidden && document.querySelectorAll('.semester-card').length === 4"));
-  check('Saved deadline flow is hidden while submission routes remain visible', await evaluate(`document.querySelector('#deadline-flow').getClientRects().length === 0 && document.querySelector('#submission-plan').getClientRects().length > 0 && document.querySelectorAll('#submission-plan .submission-plan-card').length === ${planTargets.length}`));
-  check('Accept and reject branches are visible', await evaluate("[...document.querySelectorAll('.submission-plan-card')].every(card => card.textContent.includes('ACCEPT') && card.textContent.includes('REJECT'))"));
+  check('Saved venues form one connected map', await evaluate(`document.querySelector('#deadline-flow').getClientRects().length === 0 && document.querySelectorAll('#submission-plan [data-plan-venue]').length === ${planTargets.length} && document.querySelectorAll('.map-arrow').length === ${planTargets.length - 1}`));
+  await click(`[data-plan-venue="${planTargets[0].id}"]`);
+  check('Venue details expose both outcomes', await evaluate("document.querySelector('#detail-dialog').open && !!document.querySelector('.plan-detail .plan-accept') && !!document.querySelector('.plan-detail .plan-reject')"));
   await select(`[data-plan-status="${planTargets[0].id}"]`, 'accepted');
   check('Submission outcome persists', await evaluate(`JSON.parse(localStorage.getItem('papertrail-plan-status'))['${planTargets[0].id}'] === 'accepted'`));
+  await click('#close-dialog');
+  check('Outcome is reflected on the venue block', await evaluate(`document.querySelector('[data-plan-venue="${planTargets[0].id}"]').dataset.status === 'accepted'`));
   await evaluate("localStorage.setItem('papertrail-saved', '[]'); localStorage.removeItem('papertrail-plan-status')");
   await cdp('Page.reload'); await loaded();
   check('Intro subtitle and top breadcrumb removed', await evaluate("document.querySelector('.intro p') === null && document.querySelector('.breadcrumb') === null"));

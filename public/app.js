@@ -100,6 +100,7 @@ function openDialog() {
   const active = document.activeElement;
   dialogReturnFocus = active?.dataset?.detail
     ? `${active.classList.contains('venue-details') ? '.venue-details' : ''}[data-detail="${CSS.escape(active.dataset.detail)}"]`
+    : active?.dataset?.planVenue ? `[data-plan-venue="${CSS.escape(active.dataset.planVenue)}"]`
     : active?.id ? `#${CSS.escape(active.id)}` : null;
   $('#detail-dialog').showModal();
 }
@@ -289,34 +290,64 @@ function planNotificationText(c) {
   if (c.notification?.date) return `${c.notification.edition === c.year ? '' : `직전 ${c.notification.edition} · `}${c.notification.date.replaceAll('-', '.')}`;
   return '결과 일정 확인 대기';
 }
+const planStatusLabels = { planned: '계획', submitted: '투고 완료', accepted: 'Accept', rejected: 'Reject' };
+
+function mapPlacement(index) {
+  return [2, 3, 4].map(columns => {
+    const row = Math.floor(index / columns);
+    const offset = index % columns;
+    const reverse = row % 2 === 1;
+    const column = reverse ? columns - offset : offset + 1;
+    const down = offset === columns - 1;
+    const x = down ? 0 : reverse ? -1 : 1;
+    const angle = down ? 90 : reverse ? 180 : 0;
+    return `--row-${columns}:${row + 1};--col-${columns}:${column};--x-${columns}:${x};--y-${columns}:${Number(down)};--angle-${columns}:${angle}deg`;
+  }).join(';');
+}
+
+let renderedPlanMarkup;
 function renderSubmissionPlan() {
   const saved = savedPlanEntries();
-  if (!saved.length) {
-    $('#submission-plan').innerHTML = '<div class="plan-empty"><span data-icon="bookmark"></span><strong>투고 계획에 넣을 학회를 저장해 주세요.</strong><p>전체 일정의 북마크를 누르면 마감 → 결과 → Accept/Reject 경로가 자동으로 연결됩니다.</p><button class="button secondary" data-plan-browse>전체 일정 보기</button></div>';
-    document.querySelectorAll('#submission-plan [data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
-    return;
-  }
-  $('#submission-plan').innerHTML = saved.map(c => {
-    const next = nextSubmissionTarget(c);
+  const markup = saved.length ? saved.map((c, index) => {
     const status = state.planStatuses[c.id] || 'planned';
-    const nextDeadline = next ? planDeadlineText(next) : '결과 확정 후 후보 검토';
-    const acceptedAction = c.type === 'journal' ? '최종 원고 교정 · 출판 절차' : 'Camera-ready · 발표 준비';
-    return `<article class="submission-plan-card is-${escapeHtml(status)}">
-      <header class="route-node route-venue">
-        <div><a href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(c.name)}">${escapeHtml(c.acronym)} <small>${c.year || 'JOURNAL'}</small></a></div>
-        <label><span class="sr-only">${escapeHtml(c.acronym)} 진행 상태</span><select data-plan-status="${escapeHtml(c.id)}"><option value="planned"${status === 'planned' ? ' selected' : ''}>계획</option><option value="submitted"${status === 'submitted' ? ' selected' : ''}>투고 완료</option><option value="accepted"${status === 'accepted' ? ' selected' : ''}>Accept</option><option value="rejected"${status === 'rejected' ? ' selected' : ''}>Reject</option></select></label>
-      </header>
-      <span class="route-arrow" aria-hidden="true"></span>
-      <div class="route-node"><span>SUBMIT</span><strong>${escapeHtml(planDeadlineText(c))}</strong></div>
-      <span class="route-arrow" aria-hidden="true"></span>
-      <div class="route-node route-decision"><span>DECISION</span><strong>${escapeHtml(planNotificationText(c))}</strong></div>
-      <div class="route-fork" aria-hidden="true"><i></i><span class="route-arrow branch-accept"></span><span class="route-arrow branch-reject"></span></div>
-      <div class="decision-branches">
-        <div class="decision-accept"><span>ACCEPT</span><strong>${escapeHtml(acceptedAction)}</strong></div>
-        <div class="decision-reject"><span>REJECT</span><strong>${next ? `<a href="${safeUrl(next.website || next.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(next.acronym)} ${next.year || ''}</a>` : '다음 투고처 확인 대기'}</strong><small>${escapeHtml(nextDeadline)}</small></div>
-      </div>
-    </article>`;
-  }).join('');
+    const deadline = c.type === 'journal' ? '상시 투고' : c.deadline ? dateText(c.deadline) : '마감 확인 대기';
+    const connector = index + 1 < saved.length ? '<span class="map-arrow" aria-hidden="true"></span>' : '';
+    return `<div class="submission-map-node" role="listitem" style="${mapPlacement(index)};--step:${index}">
+      <button class="submission-map-card" type="button" data-plan-venue="${escapeHtml(c.id)}" data-status="${status}" data-deadline-status="${statusOf(c)}" aria-haspopup="dialog">
+        <span class="map-venue"><strong>${escapeHtml(c.acronym)}</strong><small>${c.year || '저널'}</small></span>
+        <span class="map-deadline">${escapeHtml(deadline)}</span>
+        ${status !== 'planned' ? `<span class="map-status">${planStatusLabels[status]}</span>` : ''}
+      </button>${connector}
+    </div>`;
+  }).join('') : `<div class="plan-empty" role="listitem"><span>${icon('bookmark')}</span><strong>투고 계획에 넣을 학회를 저장해 주세요.</strong><button class="button secondary" data-plan-browse>전체 일정 보기</button></div>`;
+  if (markup !== renderedPlanMarkup) {
+    $('#submission-plan').innerHTML = markup;
+    renderedPlanMarkup = markup;
+  }
+}
+
+function showPlanDetail(id) {
+  const c = state.conferences.find(item => item.id === id);
+  if (!c) return;
+  const next = nextSubmissionTarget(c);
+  const status = state.planStatuses[id] || 'planned';
+  const options = Object.entries(planStatusLabels).map(([value, label]) =>
+    `<option value="${value}"${value === status ? ' selected' : ''}>${label}</option>`).join('');
+  const accept = c.type === 'journal' ? '최종 원고 교정 · 출판 절차' : 'Camera-ready · 발표 준비';
+  const reject = next
+    ? `<a href="${safeUrl(next.website || next.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(next.acronym)} ${next.year || ''}</a><small>${escapeHtml(planDeadlineText(next))}</small>`
+    : '결과 확정 후 다음 투고처 검토';
+  $('#dialog-content').innerHTML = `<h2 class="dialog-title" id="dialog-title">${escapeHtml(c.acronym)} ${c.year || ''}</h2>
+    <p class="dialog-subtitle">${escapeHtml(c.name)}</p>
+    <dl class="detail-grid plan-detail" data-status="${status}">
+      <dt>제출</dt><dd>${escapeHtml(planDeadlineText(c))}</dd>
+      <dt>결과</dt><dd>${escapeHtml(planNotificationText(c))}</dd>
+      <dt class="plan-accept">Accept</dt><dd class="plan-accept">${escapeHtml(accept)}</dd>
+      <dt class="plan-reject">Reject</dt><dd class="plan-reject">${reject}</dd>
+      <dt><label for="plan-detail-status">진행 상태</label></dt><dd><select id="plan-detail-status" data-plan-status="${escapeHtml(id)}">${options}</select></dd>
+    </dl>
+    <div class="dialog-actions"><a class="button secondary" href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer">공식 홈페이지</a></div>`;
+  openDialog();
 }
 function renderViews() {
   const planning = state.nav === 'plan';
@@ -454,6 +485,7 @@ document.addEventListener('click', event => {
     return;
   }
   const detail = event.target.closest('[data-detail]'); if (detail) { showDetail(detail.dataset.detail); return; }
+  const planVenue = event.target.closest('[data-plan-venue]'); if (planVenue) { showPlanDetail(planVenue.dataset.planVenue); return; }
   const save = event.target.closest('[data-save]'); if (save) { toggleSaved(save.dataset.save); return; }
   const category = event.target.closest('[data-category]'); if (category) { state.category = category.dataset.category; renderRows(); return; }
   const area = event.target.closest('button[data-area]'); if (area) { state.category = area.dataset.area; state.nav = 'all'; renderRows(); return; }
@@ -475,7 +507,8 @@ document.addEventListener('change', event => {
   if (!planStatus) return;
   state.planStatuses[planStatus.dataset.planStatus] = planStatus.value;
   storage.set('papertrail-plan-status', state.planStatuses);
-  planStatus.closest('.submission-plan-card').className = `submission-plan-card is-${planStatus.value}`;
+  planStatus.closest('.plan-detail').dataset.status = planStatus.value;
+  renderSubmissionPlan();
 });
 $('#timezone').addEventListener('change', event => { state.timezone = event.target.value; storage.set('papertrail-timezone', state.timezone); renderAll(); });
 $('#sort-deadline').addEventListener('click', () => { state.reverse = !state.reverse; $('#sort-deadline').closest('th').setAttribute('aria-sort', state.reverse ? 'descending' : 'ascending'); renderRows(); });
