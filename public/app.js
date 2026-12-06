@@ -220,10 +220,10 @@ function acceptanceMarkup(c, detailed = false) {
   if (!history.length) return `<span class="acceptance-unknown">미확인</span>${detailed ? `<small>${escapeHtml(c.acceptanceNotes || '공개 통계 미확인')}</small>` : '<div class="acceptance-meta">공개 통계 미확인</div>'}`;
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
-function renderDeadlineFlow() {
-  const conferences = state.conferences.filter(c => c.type !== 'journal' && state.saved.has(c.id)).slice().sort((a, b) => {
-    const rank = { upcoming: 0, pending: 0, closed: 1 };
-    const group = (rank[statusOf(a)] ?? 2) - (rank[statusOf(b)] ?? 2);
+function savedPlanEntries() {
+  const rank = { upcoming: 0, pending: 0, closed: 1, rolling: 2 };
+  return state.conferences.filter(c => state.saved.has(c.id)).sort((a, b) => {
+    const group = rank[statusOf(a)] - rank[statusOf(b)];
     if (group) return group;
     const dayA = sortDay(a);
     const dayB = sortDay(b);
@@ -231,6 +231,9 @@ function renderDeadlineFlow() {
     if (Boolean(a.deadline) !== Boolean(b.deadline)) return a.deadline ? -1 : 1;
     return a.acronym.localeCompare(b.acronym);
   });
+}
+function renderDeadlineFlow() {
+  const conferences = savedPlanEntries().filter(c => statusOf(c) !== 'rolling');
   if (!conferences.length) {
     $('#deadline-flow').innerHTML = '<div class="flow-loading plan-flow-empty"><strong>저장한 학회가 아직 없습니다.</strong><span>전체 일정에서 북마크를 누르면 이곳에 투고 흐름이 만들어집니다.</span><button class="button secondary" data-plan-browse>학회 저장하러 가기</button></div>';
     return;
@@ -246,7 +249,7 @@ function renderDeadlineFlow() {
     const venuePeriod = c.startDate ? periodText(c) : '개최일 확인 대기';
     return `<div class="flow-step" role="listitem" data-flow-id="${escapeHtml(c.id)}" data-flow-status="${confirmed ? status : 'pending'}" data-flow-sort="${escapeHtml(sortDay(c))}">
       <a class="flow-card" href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${c.year || ''} 공식 홈페이지 열기">
-        <span class="flow-card-top"><span><i class="dot ${escapeHtml(c.category)}"></i>${escapeHtml(c.acronym)} <small>${c.year || ''}</small></span><em>${confirmed ? status === 'closed' ? '마감됨' : '공식' : '확인 대기'}</em></span>
+        <span class="flow-card-top"><span><i class="dot ${escapeHtml(c.category)}"></i>${escapeHtml(c.acronym)} <small>${c.year || ''}</small></span>${confirmed ? `<em>${status === 'closed' ? '마감됨' : '공식'}</em>` : ''}</span>
         <strong>${confirmed ? escapeHtml(shown.date) : '확인 대기'}</strong>
         <span class="flow-supporting">${escapeHtml(supporting)}</span>
         <span class="flow-period">${escapeHtml(venuePeriod)}</span>
@@ -256,17 +259,23 @@ function renderDeadlineFlow() {
 }
 function notificationSortDay(c) {
   if (c.notificationDate) return dateKey(c.notificationDate);
-  if (c.notification?.date && /^\d{4}-\d{2}-\d{2}$/.test(c.notification.date)) return c.notification.date;
-  return sortDay(c);
+  if (c.notification?.edition === c.year && dateOnly(c.notification.date)) return c.notification.date;
+  return '';
 }
 function nextSubmissionTarget(c) {
-  const after = notificationSortDay(c) || sortDay(c);
-  const candidates = state.conferences.filter(candidate => candidate.id !== c.id && candidate.type !== 'journal' && sortDay(candidate) && (!after || sortDay(candidate) > after)).sort((a, b) => sortDay(a).localeCompare(sortDay(b)));
-  return candidates.find(candidate => state.saved.has(candidate.id))
-    || candidates.find(candidate => candidate.category === c.category)
-    || candidates[0]
-    || state.conferences.find(candidate => candidate.id !== c.id && candidate.type === 'journal' && state.saved.has(candidate.id))
-    || state.conferences.find(candidate => candidate.id !== c.id && candidate.type === 'journal');
+  const decision = notificationSortDay(c);
+  const earliest = [decision, sortDay(c)].sort().at(-1);
+  const alternatives = state.conferences.filter(candidate => candidate.id !== c.id);
+  const dated = decision ? alternatives.filter(candidate => candidate.deadline
+    && statusOf(candidate) === 'upcoming' && sortDay(candidate) > earliest)
+    .sort((a, b) => sortDay(a).localeCompare(sortDay(b))) : [];
+  const rolling = alternatives.filter(candidate => candidate.type === 'journal' && candidate.category === c.category);
+  return dated.find(candidate => state.saved.has(candidate.id) && candidate.category === c.category)
+    || dated.find(candidate => candidate.category === c.category)
+    || rolling.find(candidate => state.saved.has(candidate.id))
+    || rolling[0]
+    || dated.find(candidate => state.saved.has(candidate.id))
+    || dated[0];
 }
 function planDeadlineText(c) {
   if (c.type === 'journal') return '상시 투고';
@@ -281,10 +290,7 @@ function planNotificationText(c) {
   return '결과 일정 확인 대기';
 }
 function renderSubmissionPlan() {
-  const saved = state.conferences.filter(c => state.saved.has(c.id)).slice().sort((a, b) => {
-    if (cRank(a) !== cRank(b)) return cRank(a) - cRank(b);
-    return (sortDay(a) || '9999').localeCompare(sortDay(b) || '9999');
-  });
+  const saved = savedPlanEntries();
   if (!saved.length) {
     $('#submission-plan').innerHTML = '<div class="plan-empty"><span data-icon="bookmark"></span><strong>투고 계획에 넣을 학회를 저장해 주세요.</strong><p>전체 일정의 북마크를 누르면 마감 → 결과 → Accept/Reject 경로가 자동으로 연결됩니다.</p><button class="button secondary" data-plan-browse>전체 일정 보기</button></div>';
     document.querySelectorAll('#submission-plan [data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
@@ -293,16 +299,25 @@ function renderSubmissionPlan() {
   $('#submission-plan').innerHTML = saved.map(c => {
     const next = nextSubmissionTarget(c);
     const status = state.planStatuses[c.id] || 'planned';
-    const nextDeadline = next ? planDeadlineText(next) : '후속 목표 직접 지정';
+    const nextDeadline = next ? planDeadlineText(next) : '결과 확정 후 후보 검토';
     const acceptedAction = c.type === 'journal' ? '최종 원고 교정 · 출판 절차' : 'Camera-ready · 발표 준비';
     return `<article class="submission-plan-card is-${escapeHtml(status)}">
-      <header><div><a href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.acronym)} <small>${c.year || 'JOURNAL'}</small></a><span>${escapeHtml(c.name)}</span></div><label><span class="sr-only">${escapeHtml(c.acronym)} 진행 상태</span><select data-plan-status="${escapeHtml(c.id)}"><option value="planned"${status === 'planned' ? ' selected' : ''}>계획</option><option value="submitted"${status === 'submitted' ? ' selected' : ''}>투고 완료</option><option value="accepted"${status === 'accepted' ? ' selected' : ''}>Accept</option><option value="rejected"${status === 'rejected' ? ' selected' : ''}>Reject</option></select></label></header>
-      <div class="submission-route"><div class="route-node"><span>01 · SUBMIT</span><strong>${escapeHtml(planDeadlineText(c))}</strong></div><i></i><div class="route-node"><span>02 · DECISION</span><strong>${escapeHtml(planNotificationText(c))}</strong></div></div>
-      <div class="decision-branches"><div class="decision-accept"><span>ACCEPT</span><strong>${escapeHtml(acceptedAction)}</strong><small>발표 자료와 박사 지원 포트폴리오에 반영</small></div><div class="decision-reject"><span>REJECT</span><strong>${next ? `${escapeHtml(next.acronym)} ${next.year || 'J'}` : '다음 타깃 재설정'}</strong><small>${escapeHtml(nextDeadline)} · 리뷰 반영 후 재투고</small></div></div>
+      <header class="route-node route-venue">
+        <div><a href="${safeUrl(c.website || c.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(c.name)}">${escapeHtml(c.acronym)} <small>${c.year || 'JOURNAL'}</small></a></div>
+        <label><span class="sr-only">${escapeHtml(c.acronym)} 진행 상태</span><select data-plan-status="${escapeHtml(c.id)}"><option value="planned"${status === 'planned' ? ' selected' : ''}>계획</option><option value="submitted"${status === 'submitted' ? ' selected' : ''}>투고 완료</option><option value="accepted"${status === 'accepted' ? ' selected' : ''}>Accept</option><option value="rejected"${status === 'rejected' ? ' selected' : ''}>Reject</option></select></label>
+      </header>
+      <span class="route-arrow" aria-hidden="true"></span>
+      <div class="route-node"><span>SUBMIT</span><strong>${escapeHtml(planDeadlineText(c))}</strong></div>
+      <span class="route-arrow" aria-hidden="true"></span>
+      <div class="route-node route-decision"><span>DECISION</span><strong>${escapeHtml(planNotificationText(c))}</strong></div>
+      <div class="route-fork" aria-hidden="true"><i></i><span class="route-arrow branch-accept"></span><span class="route-arrow branch-reject"></span></div>
+      <div class="decision-branches">
+        <div class="decision-accept"><span>ACCEPT</span><strong>${escapeHtml(acceptedAction)}</strong></div>
+        <div class="decision-reject"><span>REJECT</span><strong>${next ? `<a href="${safeUrl(next.website || next.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(next.acronym)} ${next.year || ''}</a>` : '다음 투고처 확인 대기'}</strong><small>${escapeHtml(nextDeadline)}</small></div>
+      </div>
     </article>`;
   }).join('');
 }
-function cRank(c) { return c.type === 'journal' ? 1 : 0; }
 function renderViews() {
   const planning = state.nav === 'plan';
   $('#plan-view').hidden = !planning;
@@ -460,7 +475,7 @@ document.addEventListener('change', event => {
   if (!planStatus) return;
   state.planStatuses[planStatus.dataset.planStatus] = planStatus.value;
   storage.set('papertrail-plan-status', state.planStatuses);
-  renderSubmissionPlan();
+  planStatus.closest('.submission-plan-card').className = `submission-plan-card is-${planStatus.value}`;
 });
 $('#timezone').addEventListener('change', event => { state.timezone = event.target.value; storage.set('papertrail-timezone', state.timezone); renderAll(); });
 $('#sort-deadline').addEventListener('click', () => { state.reverse = !state.reverse; $('#sort-deadline').closest('th').setAttribute('aria-sort', state.reverse ? 'descending' : 'ascending'); renderRows(); });

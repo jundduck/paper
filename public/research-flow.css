@@ -1,0 +1,238 @@
+.plan-view {
+  --route-surface: #101921;
+  --route-line: #2c4052;
+  --route-text: #e7f0f8;
+  --route-muted: #a8bac9;
+  --route-blue: #68caff;
+  --route-green: #6ee7b7;
+  --route-red: #fda4af;
+}
+
+html[data-theme="light"] .plan-view {
+  --route-surface: #f5faff;
+  --route-line: #bacbda;
+  --route-text: #1d3144;
+  --route-muted: #506980;
+  --route-blue: #176792;
+  --route-green: #08734f;
+  --route-red: #a1344d;
+}
+
+.plan-view .flow-scroller,
+.submission-scroller {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  padding: 5px 4px 12px;
+}
+
+.plan-view .flow-scroller:focus-visible,
+.submission-scroller:focus-visible {
+  outline: 2px solid var(--route-blue);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.plan-view .deadline-flow .flow-step {
+  --link-width: 48px;
+  width: 218px;
+  margin-right: var(--link-width);
+}
+
+.plan-view .deadline-flow .flow-step:last-child { margin-right: 0; }
+
+.plan-view .deadline-flow .flow-card {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--route-blue) 10%, var(--route-surface)), var(--route-surface) 70%);
+  color: var(--route-text);
+  border: 1px solid var(--route-line);
+  border-left: 3px solid var(--route-blue);
+  border-radius: 7px 15px 15px 7px;
+  min-height: 144px;
+  padding: 14px 16px;
+}
+
+.plan-view .deadline-flow .flow-step[data-flow-status="pending"] .flow-card {
+  border-left-color: var(--route-line);
+  border-style: dashed;
+}
+
+.plan-view .deadline-flow .flow-card:hover,
+.plan-view .deadline-flow .flow-card:focus-visible { border-color: var(--route-blue); }
+.plan-view .deadline-flow .flow-card-top { font-size: 15px; color: var(--route-text); }
+.plan-view .deadline-flow .flow-supporting,
+.plan-view .deadline-flow .flow-period { color: var(--route-muted); }
+.plan-view .deadline-flow .flow-card > strong { font-size: 21px; }
+
+.plan-view .deadline-flow .flow-step:not(:last-child)::after,
+.route-arrow {
+  background: linear-gradient(90deg, var(--route-line), var(--wire, var(--route-blue)), var(--route-line)) 0 0 / 200% 100%;
+}
+
+.plan-view .deadline-flow .flow-step:not(:last-child)::after {
+  right: calc(-1 * var(--link-width) + 7px);
+  width: calc(var(--link-width) - 14px);
+  height: 2px;
+  top: 50%;
+}
+
+.plan-view .deadline-flow .flow-step:not(:last-child)::before {
+  right: calc(-1 * var(--link-width) + 7px);
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-color: var(--route-blue);
+}
+
+.submission-scroller .submission-plan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.submission-scroller .submission-plan-card {
+  --lane-active: var(--route-line);
+  display: grid;
+  grid-template-columns: minmax(138px, 1fr) 30px minmax(137px, .95fr) 30px minmax(151px, 1fr) 45px minmax(185px, 1.25fr);
+  align-items: center;
+  min-width: 740px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border-color: var(--route-line);
+  background: color-mix(in srgb, var(--route-surface) 55%, transparent);
+  overflow: visible;
+}
+
+.submission-scroller .submission-plan-card:hover,
+.submission-scroller .submission-plan-card:focus-within {
+  transform: none;
+  border-color: var(--route-blue);
+}
+
+.submission-scroller .submission-plan-card::before { content: none; }
+.submission-scroller .is-submitted { --lane-active: var(--route-blue); }
+.submission-scroller .is-accepted { --lane-active: var(--route-green); }
+.submission-scroller .is-rejected { --lane-active: var(--route-red); }
+
+.submission-scroller .route-node,
+.submission-scroller .decision-branches > div {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 76px;
+  padding: 11px 12px;
+  background: var(--route-surface);
+  border: 1px solid var(--route-line);
+  border-radius: 9px;
+}
+
+.submission-scroller .route-venue {
+  justify-content: start;
+  gap: 8px;
+  border-left: 3px solid var(--lane-active);
+}
+
+.submission-scroller .route-venue a {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  overflow-wrap: anywhere;
+  color: var(--route-text);
+  font-size: 15px;
+}
+
+.submission-scroller .route-venue a:hover,
+.submission-scroller .decision-reject a:hover { color: var(--route-blue); }
+.submission-scroller .route-venue a small { font-size: 10px; color: var(--route-muted); }
+.submission-scroller .route-venue select { min-width: 0; max-width: 100%; font-size: 12px; }
+
+.submission-scroller .route-node > span,
+.submission-scroller .decision-branches span { font-size: 10px; letter-spacing: 1px; color: var(--route-muted); }
+.submission-scroller .route-node > strong,
+.submission-scroller .decision-branches strong {
+  margin: 0;
+  color: var(--route-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.submission-scroller .route-decision { border-color: color-mix(in srgb, var(--route-blue) 48%, var(--route-line)); }
+.submission-scroller .decision-branches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+
+.submission-scroller .decision-branches > div { min-height: 61px; margin-block: 4px; }
+.submission-scroller .decision-branches small { margin: 0; font-size: 11px; color: var(--route-muted); }
+.submission-scroller .decision-accept,
+.branch-accept { --wire: var(--route-green); }
+.submission-scroller .decision-reject,
+.branch-reject { --wire: var(--route-red); }
+.submission-scroller .decision-branches > div {
+  background: color-mix(in srgb, var(--wire) 8%, var(--route-surface));
+  border-color: color-mix(in srgb, var(--wire) 35%, var(--route-line));
+}
+.submission-scroller .decision-branches span { color: var(--wire); }
+.submission-scroller .is-accepted .decision-accept,
+.submission-scroller .is-rejected .decision-reject { border-color: var(--wire); }
+
+.route-arrow {
+  position: relative;
+  display: block;
+  height: 2px;
+}
+
+.route-arrow::after {
+  position: absolute;
+  content: "";
+  right: 2px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--wire, var(--route-blue));
+  border-top: 2px solid var(--wire, var(--route-blue));
+  transform: rotate(45deg);
+}
+
+.route-fork { position: relative; align-self: stretch; }
+.route-fork > i {
+  position: absolute;
+  inset: 25% 50% 25% 0;
+  border-right: 2px solid var(--route-line);
+}
+.route-fork > i::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  width: 100%;
+  height: 2px;
+  background: var(--route-blue);
+}
+.route-fork > .route-arrow { position: absolute; left: 50%; right: 0; }
+.route-fork > .branch-accept { top: calc(25% - 1px); }
+.route-fork > .branch-reject { top: calc(75% - 1px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .plan-view .deadline-flow .flow-step:not(:last-child)::after,
+  .submission-plan-card:is(:hover, :focus-within) .route-arrow,
+  .is-submitted > .route-arrow,
+  .is-accepted .branch-accept,
+  .is-rejected .branch-reject {
+    animation: route-travel 2s linear 3;
+  }
+}
+
+@keyframes route-travel {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (max-width: 600px) {
+  .plan-view .deadline-flow .flow-step { --link-width: 38px; width: 185px; }
+  .plan-view .deadline-flow .flow-card { min-height: 131px; padding: 12px; }
+  .submission-scroller .submission-plan-card { padding: 10px; }
+}
