@@ -110,6 +110,12 @@ try {
     ['neurips-2028','≈2028.05.06','≈2028.09.24'], ['aaai-2028','≈2027.07.28','≈2027.11.30']
   ].every(([id,d,n]) => { const cells = document.querySelector('[data-term-target="'+id+'"]').cells; return cells[1].textContent === d && cells[2].textContent === n; })`));
   check('CoRL is in robotics', initial.conferences.find(c => c.id === 'corl-2027').category, 'robotics');
+  check('Semester target boxes and notes align across different venue counts', await evaluate(`
+    ['.semester-targets', '[data-term-memo]'].every(selector => {
+      const boxes = [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect());
+      return boxes.length === 3 && boxes.every(b => b.top === boxes[0].top && b.bottom === boxes[0].bottom);
+    }) && !document.querySelector('.semester-targets').textContent.includes('Memo')
+  `));
   await screenshot('plan.png');
   await click('#theme-toggle');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });

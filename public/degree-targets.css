@@ -13,7 +13,6 @@
   padding: 15px;
   display: flex;
   flex-direction: column;
-  container-type: inline-size;
 }
 html[data-theme="light"] .semester-card {
   --target-ink: #152338;
@@ -29,6 +28,7 @@ html[data-theme="light"] .semester-card {
 .semester-card > ul li, .semester-card footer, .semester-credit { font-size: 13px; }
 .semester-card header span { font-size: 11px; }
 .semester-targets {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   margin-top: 14px;
@@ -73,7 +73,7 @@ html[data-theme="light"] .semester-card {
   display: block;
   width: 100%;
   resize: vertical;
-  margin-top: 6px;
+  margin-top: 0;
   padding: 8px 10px;
 
   font-family: inherit;
@@ -89,7 +89,6 @@ html[data-theme="light"] .semester-card {
 @container (max-width: 300px) {
   #plan-view .semester-targets table { font-size: 12px; }
   #plan-view .semester-targets th:first-child { width: 32%; }
-  .semester-targets { padding-inline: 6px; }
 }
 @media (max-width: 600px) {
   .degree-plan { padding: 10px; }
