@@ -10,7 +10,8 @@ test('degree roadmap targets three-semester graduation and leaves the visiting t
   for (const course of ['자료구조', '운영체제', '컴퓨터아키텍처']) {
     assert.ok(html.includes(`<li>(보충과목) ${course}</li>`));
   }
-  assert.match(html, /Yonsei University · M\.S\. in Computer Science/);
+  assert.ok(html.includes('<h1 id="plan-title">Plan</h1>'));
+  assert.doesNotMatch(html, /Yonsei University|PERSONAL RESEARCH PLAN|SEMESTER 0/);
   assert.match(html, /2027\.03 → 2028\.08/);
   assert.match(html, /미국 방문연구원 · Research Lab/);
   assert.match(html, /class="semester-placeholder"/);
