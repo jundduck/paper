@@ -16,7 +16,7 @@ test('degree roadmap targets three-semester graduation and leaves the visiting t
   assert.match(html, /미국 방문연구원 · Research Lab/);
   assert.match(html, /class="semester-placeholder"/);
   assert.doesNotMatch(html, /degree-summary-grid|MAJOR CREDITS|논문·졸업 마무리|id="submission-plan"|id="deadline-flow"/);
-  assert.equal((html.match(/class="semester-targets"/g) || []).length, 3);
+  assert.equal((html.match(/data-term-memo=/g) || []).length, 3);
 });
 
 test('saved conferences have redundant refresh-safe persistence and requirements are interactive', async () => {

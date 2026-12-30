@@ -1,7 +1,3 @@
-.semester-roadmap {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
-  gap: 16px;
-}
 .semester-card {
   --target-ink: #f1f5f9;
   --target-meta: #bdcad8;
@@ -24,43 +20,9 @@ html[data-theme="light"] .semester-card {
 }
 .semester-card:not(:last-child)::before,
 .semester-card:not(:last-child)::after { content: none; }
-.visiting-semester { grid-column: 1 / -1; }
+
 .semester-card > ul li, .semester-card footer, .semester-credit { font-size: 13px; }
 .semester-card header span { font-size: 11px; }
-.semester-targets {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  margin-top: 14px;
-  padding: 0 10px 12px;
-  border: 1px solid var(--target-line);
-  border-radius: 10px;
-  background: var(--target-surface);
-}
-#plan-view .semester-targets :is(table, thead, tbody, tr, th, td) {
-  all: revert;
-  font: inherit;
-  color: var(--target-ink);
-}
-#plan-view .semester-targets table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: 13px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-}
-#plan-view .semester-targets :is(th, td) {
-  text-align: right;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--target-line);
-  word-break: keep-all;
-}
-#plan-view .semester-targets td::before { content: none; }
-#plan-view .semester-targets th { font-weight: 650; }
-#plan-view .semester-targets th:first-child { width: 36%; text-align: left; }
-#plan-view .semester-targets thead th { font-size: 12px; color: var(--target-accent); }
-#plan-view .semester-targets td:last-child { color: var(--target-meta); }
 .term-notes {
   display: block;
   margin-top: auto;
@@ -86,22 +48,6 @@ html[data-theme="light"] .semester-card {
   border-radius: 6px;
 }
 .term-notes textarea:focus { outline: 2px solid var(--target-accent); }
-@container (max-width: 300px) {
-  #plan-view .semester-targets table { font-size: 12px; }
-  #plan-view .semester-targets th:first-child { width: 32%; }
-}
-@media (max-width: 600px) {
-  .degree-plan { padding: 10px; }
-  .semester-card { padding: 10px; }
-}
-@supports (grid-template-rows: subgrid) {
-  .semester-card:not(.visiting-semester) {
-    display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
-}
 .degree-plan .requirement-card li, .degree-plan .course-pool-card p { font-size: 13px; }
 html[data-theme="light"] .semester-card footer em { color: #914808; }
 html[data-theme="light"] .semester-card header span { color: #52647a; }
@@ -128,26 +74,45 @@ html[data-theme="light"] .degree-plan {
 }
 .conference-key strong { font-size: 15px; margin-right: auto; }
 .conference-key :is(.due,.decision)::before { content: '● '; }
-#plan-view .semester-targets tr > :nth-child(2), .degree-plan .due { color: var(--due); }
-#plan-view .semester-targets tr > :nth-child(3), .degree-plan .decision { color: var(--decision); }
+.degree-plan .due { color: var(--due); }
+.degree-plan .decision { color: var(--decision); }
 #conference-axis { overflow-x: auto; margin: 14px 0 24px; scrollbar-width: thin; }
 .conference-year {
   display: grid;
   grid-template-columns: repeat(12,minmax(0,1fr));
-  min-width: 924px;
+  min-width: 1080px;
   font-size: 12px;
   text-align: center;
   color: var(--axis-muted);
 }
-.conference-year + .conference-year { margin-top: 20px; }
-.conference-year strong {
+.term-courses {
+  display: grid;
+  min-width: 1080px;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  margin: 18px 0 6px;
+}
+.term-courses article:first-child { grid-column: 3 / span 4; }
+.term-courses article:last-child { grid-column: 9 / span 4; }
+.term-courses + .conference-year { margin-top: 90px; }
+.phd-deadline, [data-month="2027.12"] b { color: #c9a1ff; font-weight: 850; }
+html[data-theme="light"] :is(.phd-deadline, [data-month="2027.12"] b) { color: #7422b5; }
+.phd-deadline {
+  display: block;
+  background: color-mix(in srgb,currentColor 10%,transparent);
+  padding: 8px 4px;
+  margin-top: 6px;
+  border-radius: 6px;
+  word-break: keep-all;
+  line-height: 1.5;
+}
+.conference-year > strong {
   margin: 0 5px;
   padding: 6px;
   border: 1px solid var(--axis-line);
   border-bottom: none;
   border-radius: 8px 8px 0 0;
 }
-.conference-year strong:nth-child(even) { background: color-mix(in srgb,var(--axis-muted) 9%,transparent); }
+.conference-year > strong:nth-child(even) { background: color-mix(in srgb,var(--axis-muted) 9%,transparent); }
 .conference-year > div { border-right: 1px solid var(--axis-line); padding: 0 4px 5px; }
 .conference-year > div:first-of-type { border-left: 1px solid var(--axis-line); }
 .conference-year b { display: block; padding: 8px 0; border-bottom: 1px solid var(--axis-line); }

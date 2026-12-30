@@ -104,27 +104,21 @@ try {
   await evaluate(`localStorage.setItem('papertrail-saved', ${JSON.stringify(JSON.stringify(planTargets.map(c => c.id)))})`);
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');
   check('Research Plan is a dedicated sidebar view', await evaluate("!document.querySelector('#plan-view').hidden && document.querySelector('#schedule-view').hidden && document.querySelectorAll('.semester-card').length === 4"));
-  check('The degree roadmap is the only plan section and has three sets of targets', await evaluate("!document.querySelector('#submission-plan, #deadline-flow') && document.querySelectorAll('.semester-targets').length === 3 && document.querySelector('#degree-plan-title').textContent === 'Graduation Roadmap'"));
-  check('Target dates use the correct submission and notification years', await evaluate(`[
-    ['icml-2027','2027.01.23','2027.05.03'], ['icra-2028','2027.08.16','≈2028.01.31'],
-    ['neurips-2028','≈2028.05.06','≈2028.09.24'], ['aaai-2028','≈2027.07.28','≈2027.11.30']
-  ].every(([id,d,n]) => { const cells = document.querySelector('[data-term-target="'+id+'"]').cells; return cells[1].textContent === d && cells[2].textContent === n; })`));
   check('CoRL is in robotics', initial.conferences.find(c => c.id === 'corl-2027').category, 'robotics');
-  check('Semester target boxes and notes align across different venue counts', await evaluate(`
-    ['.semester-targets', '[data-term-memo]'].every(selector => {
-      const boxes = [...document.querySelectorAll(selector)].map(el => el.getBoundingClientRect());
-      return boxes.length === 3 && boxes.every(b => b.top === boxes[0].top && b.bottom === boxes[0].bottom);
-    }) && !document.querySelector('.semester-targets').textContent.includes('Memo')
+  check('Courses follow each year without duplicate venue tables', await evaluate(`
+    document.querySelectorAll('.conference-year + .term-courses').length === 2 &&
+    !document.querySelector('.semester-targets') &&
+    document.querySelector('[data-month="2027.12"] .phd-deadline').textContent.includes('미국 박사 지원 마감')
   `));
   check('Monthly axis separates deadlines from decisions', await evaluate(`
     document.querySelector('[data-month="2027.03"] .due').textContent.includes('IROS') &&
-    document.querySelector('[data-month="2028.01"] .decision').textContent.includes('ICRA') &&
-    document.querySelectorAll('#conference-axis span').length === 20
+    document.querySelector('[data-month="2028.01"] .decision').textContent.includes('ICRA 2028') &&
+    document.querySelectorAll('.conference-year span').length === 20
   `));
   await screenshot('plan.png');
   await click('#theme-toggle');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
-  check('Mobile target dates fit their cells', await evaluate("[...document.querySelectorAll('.semester-targets td, .semester-targets th, .semester-roadmap')].every(el => el.scrollWidth <= el.clientWidth + 1)"));
+  check('Mobile target dates fit their cells', await evaluate("[...document.querySelectorAll('.conference-year span')].every(el => el.scrollWidth <= el.clientWidth + 1)"));
   await screenshot('plan-mobile-dark.png');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   await click('#theme-toggle');

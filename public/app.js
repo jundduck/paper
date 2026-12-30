@@ -217,26 +217,22 @@ function acceptanceMarkup(c, detailed = false) {
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
 // Forecast only in the degree plan. Submission and decision can fall in different years.
-function renderTargetDate(cell, year, current, venueYear, history) {
+function targetDate(year, current, venueYear, history) {
   const date = current ? dateKey(current) : history?.date;
   const edition = current ? venueYear : history?.edition;
   if (!dateOnly(date) || !Number.isInteger(edition)) {
-    cell.textContent = '—';
-    return;
+    return '';
   }
   const offset = year - edition;
   const projectedYear = Number(date.slice(0, 4)) + offset;
   const suffix = date.endsWith('-02-29') && new Date(Date.UTC(projectedYear, 2, 0)).getUTCDate() === 28
     ? '-02-28' : date.slice(4);
-  cell.textContent = (offset ? '≈' : '') + dateText(projectedYear + suffix);
-  cell.title = offset ? '예상 일정' : '';
+  return (offset ? '≈' : '') + dateText(projectedYear + suffix);
 }
 
 function renderConferenceAxis(events) {
-  const axis = $('#conference-axis');
-  const years = [2027, 2028].map(year => {
-    const strip = document.createElement('div');
-    strip.className = 'conference-year';
+  for (const strip of document.querySelectorAll('.conference-year')) {
+    const year = Number(strip.dataset.year);
     strip.innerHTML = [
       [2, year === 2027 ? '2027' : '겨울방학'],
       [4, year + '-1'], [2, '여름방학'], [4, year + '-2']
@@ -251,41 +247,37 @@ function renderConferenceAxis(events) {
         mark.className = event.kind;
         mark.title = event.name + (event.kind === 'due' ? ' · Deadline ' : ' · Notification ') + event.label;
         mark.setAttribute('aria-label', mark.title);
-        mark.textContent = event.name.split(' ')[0];
+        mark.textContent = event.name;
         const day = document.createElement('small');
         day.textContent = (event.label.startsWith('≈') ? '≈' : '') + event.date.slice(-2) + '일';
         mark.append(day);
         column.append(mark);
       }
+      if (key === '2027.12') {
+        const application = document.createElement('strong');
+        application.className = 'phd-deadline';
+        application.textContent = '미국 박사 지원 마감';
+        column.append(application);
+      }
       strip.append(column);
     }
-    return strip;
-  });
-  const scroll = axis.scrollLeft;
-  axis.replaceChildren(...years);
-  axis.scrollLeft = scroll;
+  }
 }
 
 function renderSemesterTargets() {
   const events = [];
-  const byId = new Map(state.conferences.map(venue => [venue.id, venue]));
-  for (const row of document.querySelectorAll('[data-term-target]')) {
-    const id = row.dataset.termTarget;
-    const series = id.replace(/-\d{4}$/, '');
-    const venue = byId.get(id) || state.conferences.find(c => c.id === series + '-' + c.year);
+  const targets = ['icml-2027', 'iros-2027', 'neurips-2027', 'corl-2027', 'aaai-2028',
+    'icra-2028', 'iclr-2028', 'iros-2028', 'neurips-2028', 'corl-2028'];
+  for (const id of targets) {
+    const series = id.slice(0, -5);
+    const venue = state.conferences.find(c => c.id === id) ||
+      state.conferences.find(c => c.id === series + '-' + c.year);
     if (!venue) continue;
-    const [, deadline, notification] = row.cells;
-    if (venue.type === 'journal') {
-      deadline.textContent = '상시 투고';
-      notification.textContent = venue.notificationPolicy?.label || '개별 안내';
-      continue;
-    }
     const year = Number(id.slice(-4));
-    renderTargetDate(deadline, year, venue.deadline, venue.year, venue.previousDeadline);
-    renderTargetDate(notification, year, venue.notificationDate, venue.year, venue.notification);
-    for (const [cell, kind] of [[deadline, 'due'], [notification, 'decision']]) {
-      const label = cell.textContent;
-      events.push({ name: row.cells[0].textContent, kind, label, date: label.replace('≈', '') });
+    const due = targetDate(year, venue.deadline, venue.year, venue.previousDeadline);
+    const decision = targetDate(year, venue.notificationDate, venue.year, venue.notification);
+    for (const [kind, label] of Object.entries({ due, decision })) {
+      if (label) events.push({ name: venue.acronym + ' ' + year, kind, label, date: label.replace('≈', '') });
     }
   }
   renderConferenceAxis(events);
