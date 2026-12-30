@@ -187,7 +187,7 @@ function notificationMilestone(c) {
   const value = c.notification;
   if (!value || !Number.isInteger(value.edition) || !/^\d{4}-\d{2}-\d{2}$/.test(value.date || '')) return milestoneLine({ label: 'notification', value: '확인 대기' });
   const previous = value.edition !== c.year;
-  return milestoneLine({ label: previous ? `previous notification (${value.edition})` : 'notification', value: value.date.replaceAll('-', '.'), time: '시각 미발표', url: value.sourceUrl, title: value.sourceName, previous });
+  return milestoneLine({ label: previous ? `previous notification (${value.edition})` : 'notification', value: value.date.replaceAll('-', '.'), time: value.timezone ? value.timezone + ' · 시각 미발표' : '시각 미발표', url: value.sourceUrl, title: value.sourceName, previous });
 }
 function deadlineMarkup(c) {
   const status = statusOf(c);
@@ -195,7 +195,7 @@ function deadlineMarkup(c) {
   const rows = [];
   if (c.abstractDeadline) {
     const shown = milestoneDate(c.abstractDeadline);
-    rows.push(milestoneLine({ label: c.acronym === 'CVPR' ? 'paper registration' : 'abstract', value: shown.date, time: shown.time, url: c.sourceUrl, title: c.sourceName }));
+    rows.push(milestoneLine({ label: ['CVPR', 'ICCV'].includes(c.acronym) ? 'paper registration' : 'abstract', value: shown.date, time: shown.time, url: c.sourceUrl, title: c.sourceName }));
   }
   if (c.deadline) {
     const shown = milestoneDate(c.deadline);
@@ -303,7 +303,7 @@ function showDetail(id) {
   const original = c.deadline && !dateOnly(c.deadline) ? `${c.deadline.replace('T', ' ').replace(/([+-]\d\d:\d\d|Z)$/, '')} ${c.timezone || ''}` : '';
   $('#dialog-content').innerHTML = `<div class="dialog-eyebrow">${c.type === 'journal' ? 'JOURNAL' : 'CONFERENCE'} DETAILS</div><h2 class="dialog-title" id="dialog-title">${escapeHtml(c.acronym)} ${c.year || ''}</h2><p class="dialog-subtitle">${escapeHtml(c.name)}</p><div class="dialog-badges">${badge(c)}<span class="category-badge">${c.type === 'journal' ? '상시 투고 저널' : `${c.year} 학회`}</span></div>
   <dl class="detail-grid"><dt class="submission-label">Submission Deadline</dt><dd class="submission-value">${c.type === 'journal' ? '상시 투고 · 일반 논문' : escapeHtml(longDate(c.deadline))}${!c.deadline ? previousDeadlineMarkup(c) : ''}${original ? `<small>원문: ${escapeHtml(original)}</small>` : ''}${dateOnly(c.deadline) ? `<small>${escapeHtml(c.timezone || '시간대 미발표')} · 날짜만 발표되어 시간대 변환을 하지 않습니다.</small>` : ''}</dd>
-  ${c.abstractDeadline ? `<dt>${c.acronym === 'CVPR' ? '논문 등록 마감' : '초록 제출 마감'}</dt><dd>${escapeHtml(longDate(c.abstractDeadline))}${isPast(c.abstractDeadline) && !isPast(c.deadline) ? '<small>사전 등록이 마감되었습니다. 기존 등록 논문의 본문 제출 여부를 공식 안내에서 확인하세요.</small>' : ''}</dd>` : ''}
+  ${c.abstractDeadline ? `<dt>${['CVPR', 'ICCV'].includes(c.acronym) ? '논문 등록 마감' : '초록 제출 마감'}</dt><dd>${escapeHtml(longDate(c.abstractDeadline))}${isPast(c.abstractDeadline) && !isPast(c.deadline) ? '<small>사전 등록이 마감되었습니다. 기존 등록 논문의 본문 제출 여부를 공식 안내에서 확인하세요.</small>' : ''}</dd>` : ''}
   ${c.finalPaperDeadline ? `<dt>2단계 최종 논문</dt><dd>${escapeHtml(longDate(c.finalPaperDeadline))}<small>1단계 제출 후 초청받은 논문만 제출할 수 있습니다.</small></dd>` : ''}
   <dt>개최 일정</dt><dd>${periodText(c)}</dd><dt>장소</dt><dd>${escapeHtml(c.location || (c.type === 'journal' ? '해당 없음' : '발표 대기'))}</dd>
   <dt>과거 Acceptance Rate</dt><dd>${acceptanceMarkup(c, true)}</dd>
