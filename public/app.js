@@ -232,7 +232,42 @@ function renderTargetDate(cell, year, current, venueYear, history) {
   cell.title = offset ? '예상 일정' : '';
 }
 
+function renderConferenceAxis(events) {
+  const axis = $('#conference-axis');
+  const years = [2027, 2028].map(year => {
+    const strip = document.createElement('div');
+    strip.className = 'conference-year';
+    strip.innerHTML = [
+      [2, year === 2027 ? '2027' : '겨울방학'],
+      [4, year + '-1'], [2, '여름방학'], [4, year + '-2']
+    ].map(([span, label]) => '<strong style="grid-column:span ' + span + '">' + label + '</strong>').join('');
+    for (let month = 1; month <= 12; month++) {
+      const column = document.createElement('div');
+      const key = year + '.' + String(month).padStart(2, '0');
+      column.dataset.month = key;
+      column.innerHTML = '<b>' + month + '월</b>';
+      for (const event of events.filter(e => e.date.startsWith(key)).sort((a,b) => a.date.localeCompare(b.date))) {
+        const mark = document.createElement('span');
+        mark.className = event.kind;
+        mark.title = event.name + (event.kind === 'due' ? ' · Deadline ' : ' · Notification ') + event.label;
+        mark.setAttribute('aria-label', mark.title);
+        mark.textContent = event.name.split(' ')[0];
+        const day = document.createElement('small');
+        day.textContent = (event.label.startsWith('≈') ? '≈' : '') + event.date.slice(-2) + '일';
+        mark.append(day);
+        column.append(mark);
+      }
+      strip.append(column);
+    }
+    return strip;
+  });
+  const scroll = axis.scrollLeft;
+  axis.replaceChildren(...years);
+  axis.scrollLeft = scroll;
+}
+
 function renderSemesterTargets() {
+  const events = [];
   const byId = new Map(state.conferences.map(venue => [venue.id, venue]));
   for (const row of document.querySelectorAll('[data-term-target]')) {
     const id = row.dataset.termTarget;
@@ -248,7 +283,12 @@ function renderSemesterTargets() {
     const year = Number(id.slice(-4));
     renderTargetDate(deadline, year, venue.deadline, venue.year, venue.previousDeadline);
     renderTargetDate(notification, year, venue.notificationDate, venue.year, venue.notification);
+    for (const [cell, kind] of [[deadline, 'due'], [notification, 'decision']]) {
+      const label = cell.textContent;
+      events.push({ name: row.cells[0].textContent, kind, label, date: label.replace('≈', '') });
+    }
   }
+  renderConferenceAxis(events);
 }
 
 for (const input of document.querySelectorAll('[data-term-memo]')) {

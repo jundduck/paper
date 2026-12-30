@@ -105,3 +105,60 @@ html[data-theme="light"] .semester-card {
 .degree-plan .requirement-card li, .degree-plan .course-pool-card p { font-size: 13px; }
 html[data-theme="light"] .semester-card footer em { color: #914808; }
 html[data-theme="light"] .semester-card header span { color: #52647a; }
+
+.degree-plan {
+  --due: #ff9399;
+  --decision: #89baff;
+  --axis-line: #323944;
+  --axis-muted: #acb7c7;
+}
+html[data-theme="light"] .degree-plan {
+  --due: #b42132;
+  --decision: #175bbb;
+  --axis-line: #dce3ec;
+  --axis-muted: #536479;
+}
+.conference-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--axis-muted);
+}
+.conference-key strong { font-size: 15px; margin-right: auto; }
+.conference-key :is(.due,.decision)::before { content: '● '; }
+#plan-view .semester-targets tr > :nth-child(2), .degree-plan .due { color: var(--due); }
+#plan-view .semester-targets tr > :nth-child(3), .degree-plan .decision { color: var(--decision); }
+#conference-axis { overflow-x: auto; margin: 14px 0 24px; scrollbar-width: thin; }
+.conference-year {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  min-width: 924px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--axis-muted);
+}
+.conference-year + .conference-year { margin-top: 20px; }
+.conference-year strong {
+  margin: 0 5px;
+  padding: 6px;
+  border: 1px solid var(--axis-line);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+}
+.conference-year strong:nth-child(even) { background: color-mix(in srgb,var(--axis-muted) 9%,transparent); }
+.conference-year > div { border-right: 1px solid var(--axis-line); padding: 0 4px 5px; }
+.conference-year > div:first-of-type { border-left: 1px solid var(--axis-line); }
+.conference-year b { display: block; padding: 8px 0; border-bottom: 1px solid var(--axis-line); }
+.conference-year span {
+  display: block;
+  margin-top: 5px;
+  padding: 5px 0;
+  font-weight: 700;
+  border-radius: 5px;
+  background: color-mix(in srgb,currentColor 9%,transparent);
+}
+.conference-year .due { border-bottom: 2px solid; }
+.conference-year .decision { box-shadow: inset 0 0 0 1px currentColor; }
+.conference-year small { display: block; font-size: 11px; font-weight: 500; }

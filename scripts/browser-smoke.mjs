@@ -116,6 +116,11 @@ try {
       return boxes.length === 3 && boxes.every(b => b.top === boxes[0].top && b.bottom === boxes[0].bottom);
     }) && !document.querySelector('.semester-targets').textContent.includes('Memo')
   `));
+  check('Monthly axis separates deadlines from decisions', await evaluate(`
+    document.querySelector('[data-month="2027.03"] .due').textContent.includes('IROS') &&
+    document.querySelector('[data-month="2028.01"] .decision').textContent.includes('ICRA') &&
+    document.querySelectorAll('#conference-axis span').length === 20
+  `));
   await screenshot('plan.png');
   await click('#theme-toggle');
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
