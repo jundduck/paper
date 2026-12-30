@@ -266,7 +266,7 @@ function renderConferenceAxis(events) {
 
 function renderSemesterTargets() {
   const events = [];
-  const targets = ['icml-2027', 'iros-2027', 'neurips-2027', 'corl-2027', 'aaai-2028',
+  const targets = ['iros-2027', 'neurips-2027', 'corl-2027', 'aaai-2028',
     'icra-2028', 'iclr-2028', 'iros-2028', 'neurips-2028', 'corl-2028'];
   for (const id of targets) {
     const series = id.slice(0, -5);

@@ -6,7 +6,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8');
 
 test('degree roadmap targets three-semester graduation and leaves the visiting term blank', async () => {
   const html = await read('../public/index.html');
-  assert.match(html, /id="degree-plan-title">Graduation Roadmap<\/h2>/);
+  assert.match(html, /id="degree-plan-title">Roadmap<\/h2>/);
   for (const course of ['자료구조', '운영체제', '컴퓨터아키텍처']) {
     assert.ok(html.includes(`<li>(보충과목) ${course}</li>`));
   }

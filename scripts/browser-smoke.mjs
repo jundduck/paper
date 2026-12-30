@@ -113,7 +113,8 @@ try {
   check('Monthly axis separates deadlines from decisions', await evaluate(`
     document.querySelector('[data-month="2027.03"] .due').textContent.includes('IROS') &&
     document.querySelector('[data-month="2028.01"] .decision').textContent.includes('ICRA 2028') &&
-    document.querySelectorAll('.conference-year span').length === 20
+    document.querySelectorAll('.conference-year span').length === 18 &&
+    !document.querySelector('#conference-axis').textContent.includes('ICML')
   `));
   await screenshot('plan.png');
   await click('#theme-toggle');
