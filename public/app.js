@@ -216,19 +216,47 @@ function acceptanceMarkup(c, detailed = false) {
   if (!history.length) return `<span class="acceptance-unknown">미확인</span>${detailed ? `<small>${escapeHtml(c.acceptanceNotes || '공개 통계 미확인')}</small>` : '<div class="acceptance-meta">공개 통계 미확인</div>'}`;
   return (detailed ? history : history.slice(0, 1)).map(a => `<div class="acceptance-entry"><a class="acceptance-rate" href="${safeUrl(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(c.acronym)} ${escapeHtml(a.yearLabel || `${a.year}년`)} 채택률 ${a.approximate ? '약 ' : ''}${a.rate}% 출처" title="${escapeHtml(a.sourceName)}">${a.approximate ? '약 ' : ''}${a.rate}%${icon('arrow-up-right')}</a><div class="acceptance-meta">${escapeHtml(a.yearLabel || String(a.year))} · ${escapeHtml(a.track)}</div>${detailed ? `<small>${escapeHtml(a.sourceName)}${a.accepted != null && a.submitted != null ? ` · 채택 ${Number(a.accepted).toLocaleString()} / 제출 ${Number(a.submitted).toLocaleString()}편` : ''}<br>${escapeHtml(a.notes || '')}<br>자료 확인: ${escapeHtml(a.checkedAt)}</small>` : ''}</div>`).join('') + (detailed ? `<small>${escapeHtml(c.acceptanceNotes)}</small>` : '');
 }
+// Forecast only in the degree plan. Submission and decision can fall in different years.
+function renderTargetDate(cell, year, current, venueYear, history) {
+  const date = current ? dateKey(current) : history?.date;
+  const edition = current ? venueYear : history?.edition;
+  if (!dateOnly(date) || !Number.isInteger(edition)) {
+    cell.textContent = '—';
+    return;
+  }
+  const offset = year - edition;
+  const projectedYear = Number(date.slice(0, 4)) + offset;
+  const suffix = date.endsWith('-02-29') && new Date(Date.UTC(projectedYear, 2, 0)).getUTCDate() === 28
+    ? '-02-28' : date.slice(4);
+  cell.textContent = (offset ? '≈' : '') + dateText(projectedYear + suffix);
+  cell.title = offset ? '예상 일정' : '';
+}
+
 function renderSemesterTargets() {
   const byId = new Map(state.conferences.map(venue => [venue.id, venue]));
   for (const row of document.querySelectorAll('[data-term-target]')) {
-    const venue = byId.get(row.dataset.termTarget);
+    const id = row.dataset.termTarget;
+    const series = id.replace(/-\d{4}$/, '');
+    const venue = byId.get(id) || state.conferences.find(c => c.id === series + '-' + c.year);
     if (!venue) continue;
-    const previousDate = venue.previousDeadline?.date;
-    const previousMonth = dateOnly(previousDate) ? Number(previousDate.slice(5, 7)) : 0;
-    const timing = venue.type === 'journal' ? '상시 투고'
-      : venue.deadline ? dateText(venue.deadline)
-      : previousMonth ? `미발표 · 직전 ${previousMonth}월` : '마감 미발표';
-    row.querySelector('small').textContent = [row.dataset.targetNote, timing].filter(Boolean).join(' · ');
+    const [, deadline, notification] = row.cells;
+    if (venue.type === 'journal') {
+      deadline.textContent = '상시 투고';
+      notification.textContent = venue.notificationPolicy?.label || '개별 안내';
+      continue;
+    }
+    const year = Number(id.slice(-4));
+    renderTargetDate(deadline, year, venue.deadline, venue.year, venue.previousDeadline);
+    renderTargetDate(notification, year, venue.notificationDate, venue.year, venue.notification);
   }
 }
+
+for (const input of document.querySelectorAll('[data-term-memo]')) {
+  const key = 'papertrail-term-memo-' + input.dataset.termMemo;
+  input.value = storage.get(key, '');
+  input.addEventListener('input', () => storage.set(key, input.value));
+}
+
 function renderViews() {
   const planning = state.nav === 'plan';
   $('#plan-view').hidden = !planning;

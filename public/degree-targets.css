@@ -1,48 +1,108 @@
+.semester-roadmap {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  gap: 16px;
+}
 .semester-card {
-  --target-accent: #92d5ff;
-  --target-surface: #101a21;
-  --target-line: #2c4253;
-  --target-meta: #a4b0bc;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  --target-ink: #f1f5f9;
+  --target-meta: #bdcad8;
+  --target-accent: #9bcaff;
+  --target-line: #303b49;
+  --target-surface: #131820;
+  --target-input: #090c10;
+  min-width: 0;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
 }
-
 html[data-theme="light"] .semester-card {
-  --target-accent: #17638b;
-  --target-surface: #eef6fc;
-  --target-line: #d6e5ef;
-  --target-meta: #4a596a;
+  --target-ink: #152338;
+  --target-meta: #45566b;
+  --target-accent: #21588d;
+  --target-line: #d6e0ea;
+  --target-surface: #f3f6fa;
+  --target-input: #fff;
 }
-
+.semester-card:not(:last-child)::before,
+.semester-card:not(:last-child)::after { content: none; }
+.visiting-semester { grid-column: 1 / -1; }
+.semester-card > ul li, .semester-card footer, .semester-credit { font-size: 13px; }
+.semester-card header span { font-size: 11px; }
 .semester-targets {
-  margin-top: 13px;
-  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  padding: 0 10px 12px;
   border: 1px solid var(--target-line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--target-surface);
 }
-
-.semester-targets h3 {
-  margin: 0 0 7px;
-  color: var(--target-accent);
+#plan-view .semester-targets :is(table, thead, tbody, tr, th, td) {
+  all: revert;
+  font: inherit;
+  color: var(--target-ink);
+}
+#plan-view .semester-targets table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
   font-size: 13px;
-}
-
-.semester-targets ul { gap: 0; }
-.semester-targets li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 2px 6px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--target-line);
-}
-.semester-targets li:last-child { border-bottom: 0; }
-.semester-targets li::before { content: none; }
-.semester-targets li > span { font-weight: 650; }
-.semester-targets small {
-  color: var(--target-meta);
-  font-size: 11px;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
+#plan-view .semester-targets :is(th, td) {
+  text-align: right;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--target-line);
+  word-break: keep-all;
+}
+#plan-view .semester-targets td::before { content: none; }
+#plan-view .semester-targets th { font-weight: 650; }
+#plan-view .semester-targets th:first-child { width: 36%; text-align: left; }
+#plan-view .semester-targets thead th { font-size: 12px; color: var(--target-accent); }
+#plan-view .semester-targets td:last-child { color: var(--target-meta); }
+.term-notes {
+  display: block;
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--target-meta);
+  font-size: 12px;
+  font-weight: 650;
+}
+.term-notes textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  margin-top: 6px;
+  padding: 8px 10px;
+
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  background: var(--target-input);
+  color: var(--target-ink);
+  border: 1px solid var(--target-line);
+  border-radius: 6px;
+}
+.term-notes textarea:focus { outline: 2px solid var(--target-accent); }
+@container (max-width: 300px) {
+  #plan-view .semester-targets table { font-size: 12px; }
+  #plan-view .semester-targets th:first-child { width: 32%; }
+  .semester-targets { padding-inline: 6px; }
+}
+@media (max-width: 600px) {
+  .degree-plan { padding: 10px; }
+  .semester-card { padding: 10px; }
+}
+@supports (grid-template-rows: subgrid) {
+  .semester-card:not(.visiting-semester) {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+.degree-plan .requirement-card li, .degree-plan .course-pool-card p { font-size: 13px; }
+html[data-theme="light"] .semester-card footer em { color: #914808; }
+html[data-theme="light"] .semester-card header span { color: #52647a; }

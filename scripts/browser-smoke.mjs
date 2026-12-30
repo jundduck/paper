@@ -81,14 +81,14 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
   await cdp('Page.navigate', { url: origin }); await loaded();
   check('All 19 venues render', await count(), 19);
-  check('Field column removed and Memo follows acceptance rate', await evaluate("(() => { const labels = [...document.querySelectorAll('thead th')].map(th => th.textContent.trim()); return !labels.includes('분야') && labels[3] === '과거 Acceptance Rate' && labels[4] === 'Memo'; })()"));
+  check('Field column removed and Memo follows acceptance rate', await evaluate("(() => { const labels = [...document.querySelectorAll('.schedule-panel thead th')].map(th => th.textContent.trim()); return !labels.includes('분야') && labels[3] === '과거 Acceptance Rate' && labels[4] === 'Memo'; })()"));
   check('Every conference row has six columns', await evaluate("[...document.querySelectorAll('#conference-rows tr')].every(row => row.cells.length === 6)"));
   check('Published rates have source links and historical year', await evaluate("[...document.querySelectorAll('.acceptance-cell .acceptance-rate')].every(link => link.href.startsWith('https://') && /20\\d{2}/.test(link.parentElement.textContent)) && document.querySelectorAll('.acceptance-cell .acceptance-rate').length > 0"));
   const pendingIds = initial.conferences.filter(c => c.type !== 'journal' && !c.deadline).map(c => c.id);
   check('Every pending conference shows a sourced prior deadline', await evaluate(`(${JSON.stringify(pendingIds)}).every(id => { const row = document.querySelector('[data-venue-id="' + id + '"]').closest('tr'); const prior = [...row.querySelectorAll('.milestone-row.previous')].find(item => item.textContent.includes('previous submission')); return prior?.href.startsWith('https://'); })`));
   check('Every venue shows submission and notification milestones', await evaluate("[...document.querySelectorAll('#conference-rows tr')].every(row => { const labels = [...row.querySelectorAll('.milestone-label')].map(el => el.textContent); return labels.includes('submission deadline') && labels.some(label => label.includes('notification')); })"));
   check('Milestone text uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('.milestone-row')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.milestone-label')).fontSize) >= 11"));
-  check('Schedule table uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('th')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.venue-link')).fontSize) >= 16 && parseFloat(getComputedStyle(document.querySelector('.venue-name')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.deadline-date')).fontSize) >= 13 && parseFloat(getComputedStyle(document.querySelector('.acceptance-rate')).fontSize) >= 17"));
+  check('Schedule table uses enlarged type', await evaluate("parseFloat(getComputedStyle(document.querySelector('.schedule-panel th')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.venue-link')).fontSize) >= 16 && parseFloat(getComputedStyle(document.querySelector('.venue-name')).fontSize) >= 12 && parseFloat(getComputedStyle(document.querySelector('.deadline-date')).fontSize) >= 13 && parseFloat(getComputedStyle(document.querySelector('.acceptance-rate')).fontSize) >= 17"));
   check('Known milestone dates link to official sources', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row[href]')].every(row => row.href.startsWith('https://'))"));
   check('Historical milestones are explicitly labeled as prior editions', await evaluate("[...document.querySelectorAll('#conference-rows .milestone-row.previous')].every(row => /previous (submission|notification) \\(20\\d{2}\\)/.test(row.textContent))"));
   check('Full conference names wrap without ellipsis', await evaluate("[...document.querySelectorAll('.venue-name')].every(name => getComputedStyle(name).whiteSpace === 'normal' && getComputedStyle(name).textOverflow === 'clip')"));
@@ -105,7 +105,21 @@ try {
   await cdp('Page.reload'); await loaded(); await click('[data-nav="plan"]');
   check('Research Plan is a dedicated sidebar view', await evaluate("!document.querySelector('#plan-view').hidden && document.querySelector('#schedule-view').hidden && document.querySelectorAll('.semester-card').length === 4"));
   check('The degree roadmap is the only plan section and has three sets of targets', await evaluate("!document.querySelector('#submission-plan, #deadline-flow') && document.querySelectorAll('.semester-targets').length === 3 && document.querySelector('#degree-plan-title').textContent === 'Graduation Roadmap'"));
-  check('Semester targets use confirmed dates and identify pending deadlines', await evaluate("document.querySelector('[data-term-target=icml-2027] small').textContent.includes('입학 전 · 2027.01.23') && document.querySelector('[data-term-target=neurips-2027] small').textContent.includes('미발표') && !document.querySelector('.visiting-semester .semester-targets')"));
+  check('Target dates use the correct submission and notification years', await evaluate(`[
+    ['icml-2027','2027.01.23','2027.05.03'], ['icra-2028','2027.08.16','≈2028.01.31'],
+    ['neurips-2028','≈2028.05.06','≈2028.09.24'], ['aaai-2028','≈2027.07.28','≈2027.11.30']
+  ].every(([id,d,n]) => { const cells = document.querySelector('[data-term-target="'+id+'"]').cells; return cells[1].textContent === d && cells[2].textContent === n; })`));
+  check('CoRL is in robotics', initial.conferences.find(c => c.id === 'corl-2027').category, 'robotics');
+  await screenshot('plan.png');
+  await click('#theme-toggle');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 1, mobile: true });
+  check('Mobile target dates fit their cells', await evaluate("[...document.querySelectorAll('.semester-targets td, .semester-targets th, .semester-roadmap')].every(el => el.scrollWidth <= el.clientWidth + 1)"));
+  await screenshot('plan-mobile-dark.png');
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await click('#theme-toggle');
+  await evaluate("(() => {const note = document.querySelector('[data-term-memo]'); note.value = '학기 계획'; note.dispatchEvent(new Event('input'));})()");
+  await cdp('Page.reload'); await loaded();
+  check('Term notes persist independently', await evaluate("Array.from(document.querySelectorAll('[data-term-memo]'), el => el.value).join('|')"), '학기 계획||');
   await evaluate("localStorage.setItem('papertrail-saved', '[]')");
   await cdp('Page.reload'); await loaded();
   check('Intro subtitle and top breadcrumb removed', await evaluate("document.querySelector('.intro p') === null && document.querySelector('.breadcrumb') === null"));
